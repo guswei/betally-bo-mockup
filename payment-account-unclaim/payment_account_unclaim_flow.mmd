@@ -1,0 +1,23 @@
+flowchart TD
+    A[財務在 3.11 按 Unclaimed Deposit] --> B[選帳號、填 Amount、Remark]
+    B --> C{後端檢查<br/>權限、帳號、金額、Remark、上限}
+    C -- 不通過 --> E[回錯誤碼<br/>不建單]
+    C -- 通過 --> D[產生 UNCLAIM<br/>餘額增加<br/>不計入今日累計]
+    D --> F{之後的情況}
+    F -- 存款單核准 --> G[系統產生 DEPOSIT<br/>餘額增加]
+    G --> H[財務建 Adjust Balance Decrease<br/>Remark 寫 UC 單號與存款單號]
+    F -- 退款或確定無人認領 --> I[財務建 Adjust Balance Decrease<br/>Remark 寫 UC 單號與原因]
+    F -- UNCLAIM 建錯 --> M[財務建 Adjust Balance Decrease<br/>Remark 寫 UC 單號與「更正」]
+    H --> K{餘額大於等於<br/>Decrease 金額}
+    I --> K
+    M --> K
+    K -- 否 --> L[409 PAYMENT_ACCOUNT_INSUFFICIENT_BALANCE<br/>不建單, 等餘額足夠後再建]
+    K -- 是 --> J[產生 ADJUST OUT<br/>沖銷完成]
+    classDef step fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef fail fill:#fdecea,stroke:#c0392b,color:#7f1d1d
+    classDef ok fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class A,B,D,G,H,I,M step
+    class C,F,K decision
+    class E,L fail
+    class J ok
