@@ -1,0 +1,17 @@
+flowchart TD
+    A[財務選轉出帳號<br/>3.2 核准出款／Internal Transfer／External Transfer] --> B{帳號已刪除}
+    B -- 是 --> X[409 PAYMENT_ACCOUNT_UNAVAILABLE<br/>不轉出]
+    B -- 否 --> C{帳號 Status}
+    C -- ACTIVE --> D{Allow Withdraw = Yes<br/>餘額 ≥ 金額<br/>每日出款門檻可轉出}
+    C -- INACTIVE --> D
+    D -- 否 --> Y[回對應的 409 錯誤碼<br/>不轉出]
+    D -- 是 --> E[轉出成功<br/>扣餘額、增加今日出款累計<br/>產生交易紀錄]
+    E --> F[帳號 Status 不變<br/>INACTIVE 帳號仍不派給玩家存款]
+    classDef step fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef fail fill:#fdecea,stroke:#c0392b,color:#7f1d1d
+    classDef ok fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class A,E step
+    class B,C,D decision
+    class X,Y fail
+    class F ok
