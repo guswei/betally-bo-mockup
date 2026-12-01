@@ -502,6 +502,7 @@
             <option value="bal">Sort: Balance (high to low)</option>
           </select>
           <label class="mb">Min Balance<input type="text" id="qMin" inputmode="decimal"></label>
+          <span class="mb"><select id="fStatus"><option value="">Status: All</option><option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE</option></select><span class="pill-new v2">NEW</span></span>
           <span class="cnt" id="cnt"></span>
         </div>
         <div class="acc"><table id="accTbl">
@@ -538,7 +539,13 @@
 
       <div class="rd-note v2" id="listNoteV2" style="display:none">
         <b>帳號清單改動</b><span class="pill-new v2">NEW</span>：清單列出的帳號不再限定 <code>Status = ACTIVE</code>。<code>ACTIVE</code> 與 <code>INACTIVE</code> 的帳號，只要符合其餘條件就列出：屬於登入者所屬代理的 <code>BANK-OFFLINE</code> 帳號、未刪除、<code>Allow Withdraw = Yes</code>、依每日出款門檻可轉出這張單的 <code>Amount</code>、<code>Balance</code> 大於等於 <code>Amount</code>。<br>
-        <b>Status</b><span class="pill-new v2">NEW</span>：新增一欄，放在 <code>Account No</code> 之後，顯示帳號的 <code>ACTIVE</code> 或 <code>INACTIVE</code>。這一欄只顯示，不能排序，不能篩選。<br>
+        <b>Status</b><span class="pill-new v2">NEW</span>：新增一欄，放在 <code>Account No</code> 之後，顯示帳號的 <code>ACTIVE</code> 或 <code>INACTIVE</code>。這一欄不能排序。<br>
+        <b>Status 篩選</b><span class="pill-new v2">NEW</span>：工具列在 <code>Min Balance</code> 之後新增下拉，選項 <code>Status: All</code>（預設，列出 <code>ACTIVE</code> 與 <code>INACTIVE</code>）、<code>ACTIVE</code>（只列 <code>ACTIVE</code>）、<code>INACTIVE</code>（只列 <code>INACTIVE</code>）。與三個文字欄位、<code>Bank</code> 下拉、<code>Min Balance</code> 是「而且」的關係。<br>
+        ・開啟清單時，前端把 <code>Status</code> 設為 <code>Status: All</code>。切換通道時，前端設回 <code>Status: All</code>。由 <code>Not specified</code> 切到 <code>Specify account</code> 時，前端設回 <code>Status: All</code>。<br>
+        ・財務改了 <code>Status</code> 時，清單回到第 1 頁。<br>
+        ・選 <code>Status: All</code> 時，前端不帶 <code>status</code>。選 <code>ACTIVE</code> 或 <code>INACTIVE</code> 時，前端在帳號清單 API 的請求帶 <code>status</code>，值與選項相同。後端只回符合清單內容條件、也符合其他搜尋與篩選條件、而且是該狀態的帳號。<br>
+        ・右上「符合目前搜尋與篩選的筆數」套用 <code>Status</code>。「可用的帳號總數」，後端不套用 <code>Status</code> 計算。<br>
+        ・權限、資料範圍與其他參數都通過時，後端收到 <code>ACTIVE</code>、<code>INACTIVE</code> 以外的 <code>status</code>（含空字串與小寫）回 <code>400 STATUS_INVALID</code>（mockup 不呈現）。Admin BO 是 <code>Deny</code> 時，不論有沒有帶 <code>status</code>，後端都回 <code>403</code>，不檢查 <code>status</code>。<br>
         <b>筆數</b>：右上的「可用的帳號總數」包含 <code>INACTIVE</code> 帳號。<br>
         <b>前端＋後端都要擋</b>：核准送出時，後端不因帳號是 <code>INACTIVE</code> 而拒絕。後端照常重新檢查帳號未刪除、<code>Allow Withdraw</code>、餘額、每日出款門檻。帳號已刪除或 <code>Allow Withdraw = No</code> 時，後端回 <code>409 PAYMENT_ACCOUNT_UNAVAILABLE</code>。<br>
         <b>不變</b>：<code>Not specified</code> 的出款單不扣任何帳號的餘額。<code>INACTIVE</code> 帳號核准出款成功後，產生 <code>WITHDRAW</code>、扣餘額、增加今日出款累計，與 <code>ACTIVE</code> 帳號相同。
@@ -692,7 +699,7 @@ ACCOUNTS.forEach(function(a){
 });
 function nowT(){CLOCK++;return TODAY+' '+tm(10,30+Math.floor(CLOCK/60),CLOCK%60)}
 
-var ST={order:null,channelId:null,specify:false,accId:null,qc:'',qn:'',qo:'',min:0,bank:'',sort:'sort',page:1,size:10};
+var ST={order:null,channelId:null,specify:false,accId:null,qc:'',qn:'',qo:'',min:0,bank:'',st:'',sort:'sort',page:1,size:10};
 var L32={user:'',page:1,size:10};
 var S37={grp:'',code:'',bank:'',name:'',no:'',ch:'',page:1,size:10,editId:null,isNew:false};
 var T11={grp:'',accId:null,bank:'',name:'',no:'',ref:'',by:'',det:'',type:'',page:1,size:10,view:'tx'},T11S={page:1,size:10};
@@ -992,7 +999,7 @@ function applyPerm(){
 // ---------- 核准對話框 ----------
 function openDlg(no){
   ST.order=ORDERS.pending.filter(function(o){return o.no===no})[0];
-  ST.channelId=null;ST.specify=false;ST.accId=null;qClear();ST.bank='';ST.sort='sort';ST.page=1;minReset();
+  ST.channelId=null;ST.specify=false;ST.accId=null;qClear();ST.bank='';ST.st='';$('fStatus').value='';ST.sort='sort';ST.page=1;minReset();
   $('fNo').value=ST.order.no;$('fAmt').value=money(ST.order.amount)+' THB';$('fTx').value='';
   $('fCh').innerHTML='<option value="">Select</option>'+CHANNELS.filter(function(c){return c.wd}).map(function(c){return '<option value="'+c.id+'">'+c.name+'</option>'}).join('');
   $('fSort').value='sort';setMode(false);$('err').classList.remove('on');
@@ -1010,6 +1017,7 @@ function filtered(){
   if(qn)list=list.filter(function(a){return a.name.toLowerCase().indexOf(qn)>=0});
   if(qo)list=list.filter(function(a){return a.no.indexOf(qo)>=0});
   if(ST.bank)list=list.filter(function(a){return a.bank===ST.bank});
+  if(ST.st)list=list.filter(function(a){return a.status===ST.st});   // Status 篩選：只縮小清單，不改可用帳號總數
   if(ST.min)list=list.filter(function(a){return a.balance>=ST.min});   // 餘額小於 Amount 的帳號已被 usable() 排除，所以填得比 Amount 小不會多出帳號
   if(ST.sort==='remain')list=list.slice().sort(function(a,b){return (b.wdThreshold-b.wdToday)-(a.wdThreshold-a.wdToday)||a.sort-b.sort});
   else if(ST.sort==='wdlow')list=list.slice().sort(function(a,b){return a.wdToday-b.wdToday||a.sort-b.sort||a.id-b.id});
@@ -1168,12 +1176,13 @@ $('m2Submit').addEventListener('click',submitM);
 Array.prototype.forEach.call(document.querySelectorAll('input[name=mDir]'),function(r){r.addEventListener('change',function(){seeBal();syncAmt()})});
 Array.prototype.forEach.call(document.querySelectorAll('input[data-perm]'),function(c){c.addEventListener('change',function(){PERM[this.dataset.perm]=this.checked;applyPerm()})});
 // 對話框
-$('fCh').addEventListener('change',function(){ST.channelId=this.value||null;setMode(false);ST.page=1;qClear();minReset();ST.bank='';$('err').classList.remove('on');renderDlg()});
+$('fCh').addEventListener('change',function(){ST.channelId=this.value||null;setMode(false);ST.page=1;qClear();minReset();ST.bank='';ST.st='';$('fStatus').value='';$('err').classList.remove('on');renderDlg()});
 [['qCode','qc'],['qName','qn'],['qNo','qo']].forEach(function(x){$(x[0]).addEventListener('input',function(){ST[x[1]]=this.value;ST.page=1;renderDlg()})});
 $('fBank').addEventListener('change',function(){ST.bank=this.value;ST.page=1;renderDlg()});
+$('fStatus').addEventListener('change',function(){ST.st=this.value;ST.page=1;renderDlg()});
 $('qMin').addEventListener('input',function(){var v=this.value.replace(/,/g,'').trim(),ok=v===''||(/^\d{1,16}(\.\d{1,2})?$/.test(v)&&Number(v)>0);this.classList.toggle('bad',!ok);if(!ok)return;ST.min=v===''?0:Number(v);ST.page=1;renderDlg()});   // 不符合格式時標紅、不重新查詢
 $('fSort').addEventListener('change',function(){ST.sort=this.value;ST.page=1;renderDlg()});
-Array.prototype.forEach.call(document.querySelectorAll('input[name=paMode]'),function(r){r.addEventListener('change',function(){setMode(this.value==='yes');ST.page=1;qClear();minReset();ST.bank='';$('err').classList.remove('on');renderDlg()})});
+Array.prototype.forEach.call(document.querySelectorAll('input[name=paMode]'),function(r){r.addEventListener('change',function(){setMode(this.value==='yes');ST.page=1;qClear();minReset();ST.bank='';ST.st='';$('fStatus').value='';$('err').classList.remove('on');renderDlg()})});
 $('pgPrev').addEventListener('click',function(){ST.page--;renderDlg()});
 $('pgNext').addEventListener('click',function(){ST.page++;renderDlg()});
 $('bCancel').addEventListener('click',closeDlg);

@@ -1,6 +1,6 @@
 # PRD：Payment Account：INACTIVE 帳號可以轉出
 
-**版本**：v1.0（2026-11-30）　**類型**：功能變更　**負責**：PM／RD
+**版本**：v1.1（2026-12-01）　**類型**：功能變更　**負責**：PM／RD
 **Mockup**：[Agent BO 3.2／3.11](https://guswei.github.io/betally-bo-mockup/payment-account-inactive-transfer/payment_account_inactive_transfer_mockup.html)、[操作示範影片](https://guswei.github.io/betally-bo-mockup/payment-account-inactive-transfer/payment_account_inactive_transfer_demo.mp4)
 **相關**：關聯 Redmine #25258 Payment Account 管理（Spec v0.35、PRD v1.13）；本案 Spec `payment_account_inactive_transfer_spec.md`
 
@@ -20,7 +20,7 @@ N/A —— 本案放寬既有的帳號限制，沒有上線前後可比較的量
 
 | # | 變更 (FR) | 說明 |
 |---|---|---|
-| FR-1 | `3.2` 出款帳號清單列出 `INACTIVE` 帳號 | 核准出款選 `Specify account` 時，清單不再限定 `ACTIVE`。新增 `Status` 欄 |
+| FR-1 | `3.2` 出款帳號清單列出 `INACTIVE` 帳號 | 核准出款選 `Specify account` 時，清單不再限定 `ACTIVE`。新增 `Status` 欄與 `Status` 篩選 |
 | FR-2 | `3.2` 核准出款可用 `INACTIVE` 帳號 | 後端核准時不因帳號是 `INACTIVE` 而拒絕。#25258 Spec 第 6 節的三個條件照常檢查 |
 | FR-3 | `Internal Transfer` 可用 `INACTIVE` 帳號 | `From Account`、`To Account` 的選項含 `INACTIVE` 帳號，選項後面顯示 ` \| Inactive` |
 | FR-4 | `External Transfer` 可用 `INACTIVE` 帳號 | `From Account` 的選項含 `INACTIVE` 帳號，選項後面顯示 ` \| Inactive` |
@@ -32,14 +32,15 @@ N/A —— 本案放寬既有的帳號限制，沒有上線前後可比較的量
 
 Mockup：[Agent BO 3.2／3.11](https://guswei.github.io/betally-bo-mockup/payment-account-inactive-transfer/payment_account_inactive_transfer_mockup.html)。只有標 `NEW` 的地方是本案改動，其餘是 #25258 上線後的現況。重點：
 
-- `3.2` 帳號清單：列出 `ACTIVE` 與 `INACTIVE` 帳號。`Account No` 之後新增 `Status` 欄。右上的可用帳號總數包含 `INACTIVE` 帳號。
+- `3.2` 帳號清單：列出 `ACTIVE` 與 `INACTIVE` 帳號。`Account No` 之後新增 `Status` 欄。工具列在 `Min Balance` 之後新增 `Status` 篩選。右上的可用帳號總數包含 `INACTIVE` 帳號。
 - `3.11` 三個帳號下拉：選項含 `INACTIVE` 帳號，選項與選取後的欄位內容都在 `{帳號標示}` 後面顯示 ` | Inactive`。
 
 **BO 欄位表**：
 
 | 欄位 | 型別/精度 | 必填 | 說明 / enum / 邊界 |
 |---|---|---|---|
-| `3.2` 帳號清單 `Status`（新增） | enum `ACTIVE`／`INACTIVE` | 唯讀 | 顯示成標籤。不能排序，工具列不新增篩選 |
+| `3.2` 帳號清單 `Status`（新增） | enum `ACTIVE`／`INACTIVE` | 唯讀 | 顯示成標籤。不能排序 |
+| `3.2` 帳號清單 `Status` 篩選（新增） | 下拉，單選 | 否 | 選項 `Status: All`（預設，前端不帶 `status`）、`ACTIVE`、`INACTIVE`。開啟清單時，前端設為 `Status: All`。切換通道時，前端設回 `Status: All`。由 `Not specified` 切到 `Specify account` 時，前端設回 `Status: All`。權限、資料範圍與其他參數都通過時，後端收到 `ACTIVE`、`INACTIVE` 以外的 `status` 回 `400 STATUS_INVALID`。Admin BO 是 `Deny` 時，後端回 `403` |
 | `Internal Transfer` › `From Account` | 帳號 ID | 是 | 選項是登入者所屬代理、未刪除的 Payment Account，含 `INACTIVE`。前端＋後端都要擋已刪除帳號 |
 | `Internal Transfer` › `To Account` | 帳號 ID | 是 | 選項同 `From Account`。不能與 `From Account` 相同（不改） |
 | `External Transfer` › `From Account` | 帳號 ID | 是 | 選項同 `Internal Transfer` › `From Account` |
@@ -60,15 +61,17 @@ flowchart TD
     C -- ACTIVE --> D{Allow Withdraw = Yes<br/>餘額 ≥ 金額<br/>每日出款門檻可轉出}
     C -- INACTIVE --> D
     D -- 否 --> Y[回對應的 409 錯誤碼<br/>不轉出]
-    D -- 是 --> E[轉出成功<br/>扣餘額、增加今日出款累計<br/>產生交易紀錄]
+    D -- 是 --> G{交易後餘額與今日累計<br/>都不超過 9999999999999999.99<br/>內部轉帳的轉出與轉入兩邊都檢查}
+    G -- 否 --> Z[409 AMOUNT_LIMIT_EXCEEDED<br/>整筆不生效，不產生交易紀錄]
+    G -- 是 --> E[轉出成功<br/>扣餘額、增加今日出款累計<br/>產生交易紀錄]
     E --> F[帳號 Status 不變<br/>INACTIVE 帳號仍不派給玩家存款]
     classDef step fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
     classDef fail fill:#fdecea,stroke:#c0392b,color:#7f1d1d
     classDef ok fill:#dcfce7,stroke:#16a34a,color:#14532d
     class A,E step
-    class B,C,D decision
-    class X,Y fail
+    class B,C,D,G decision
+    class X,Y,Z fail
     class F ok
 ```
 
@@ -85,10 +88,20 @@ flowchart TD
 
 | AC-ID | 對應 FR | 驗收條件 |
 |---|---|---|
-| AC-01 | FR-1 | `INACTIVE` 帳號屬於登入者所屬代理的 BANK-OFFLINE 帳號、未刪除、`Allow Withdraw = Yes`、餘額大於等於 `Amount`、依每日出款門檻可轉出時，`3.2` 帳號清單列出這個帳號 |
+| AC-01 | FR-1 | `INACTIVE` 帳號屬於登入者所屬代理的 BANK-OFFLINE 帳號、未刪除、`Allow Withdraw = Yes`、餘額大於等於 `Amount`、依每日出款門檻可轉出、也符合目前搜尋與篩選時，`3.2` 帳號清單的全部頁裡有這個帳號 |
 | AC-02 | FR-1 | `3.2` 帳號清單在 `Account No` 之後有 `Status` 欄 |
 | AC-02b | FR-1 | `3.2` 帳號清單的 `Status` 欄，`INACTIVE` 帳號顯示 `INACTIVE` |
-| AC-03 | FR-1 | 右上的可用帳號總數包含符合 AC-01 條件的 `INACTIVE` 帳號 |
+| AC-02c | FR-1 | `3.2` 帳號清單的工具列在 `Min Balance` 之後有 `Status` 下拉，開啟清單時預設 `Status: All` |
+| AC-02d | FR-1 | `Status` 選 `INACTIVE` 時，`3.2` 帳號清單全部頁的帳號，等於其他搜尋與篩選條件相同、`Status: All` 時全部頁裡的 `INACTIVE` 帳號 |
+| AC-02e | FR-1 | `Status` 選 `ACTIVE` 時，`3.2` 帳號清單全部頁的帳號，等於其他搜尋與篩選條件相同、`Status: All` 時全部頁裡的 `ACTIVE` 帳號 |
+| AC-02f | FR-1 | `Status` 選 `ACTIVE` 或 `INACTIVE` 時，筆數的「可用的帳號總數」不變 |
+| AC-02g | FR-1 | `Status` 選 `Status: All`、`ACTIVE` 或 `INACTIVE` 時，筆數的「符合目前搜尋與篩選的筆數」等於清單全部頁的帳號數 |
+| AC-02h | FR-1 | 清單不在第 1 頁時，財務改了 `Status`，清單回到第 1 頁 |
+| AC-02i | FR-1 | `Status` 不是 `Status: All` 時切換 `Payment Channel`，`Status` 設回 `Status: All` |
+| AC-02j | FR-1 | `Status` 不是 `Status: All` 時由 `Not specified` 切到 `Specify account`，`Status` 設回 `Status: All` |
+| AC-02k（負向） | FR-1 | 登入者依 #25258 既有規則可以存取這張出款單、可以對它執行 Finance Approval、Admin BO 是 `Enable`、其他參數有效時，直接呼叫帳號清單 API、帶 `ACTIVE`、`INACTIVE` 以外的 `status`（含空字串與小寫），後端回 `400 STATUS_INVALID` |
+| AC-02l（負向） | FR-1 | Admin BO 的 `Payment Account Transactions` 是 `Deny` 時，直接呼叫帳號清單 API，不論有沒有帶 `status`、帶什麼值，後端都回 `403` |
+| AC-03 | FR-1 | 右上的可用帳號總數包含屬於登入者所屬代理的 BANK-OFFLINE 帳號、未刪除、`Allow Withdraw = Yes`、餘額大於等於 `Amount`、依每日出款門檻可轉出的 `INACTIVE` 帳號，不論搜尋與篩選條件 |
 | AC-04 | FR-2 | 用 `INACTIVE` 帳號核准出款成功時，產生一筆 `WITHDRAW` |
 | AC-04b | FR-2 | 用 `INACTIVE` 帳號核准出款成功時，帳號餘額減少 `Amount` |
 | AC-04c | FR-2 | 用 `INACTIVE` 帳號核准出款成功時，帳號今日出款累計增加 `Amount` |
