@@ -1,0 +1,28 @@
+flowchart TD
+    A[玩家在上傳點選檔<br/>建立存款單／補傳／KYC] --> S{原檔是 JPG、PNG、WebP}
+    S -- 否 --> Z[不放進上傳欄位<br/>不顯示訊息]
+    S -- 是 --> C{圖片能解碼}
+    C -- 否 --> O[輸出檔 = 原檔]
+    C -- 是 --> N{原生 App 能縮圖<br/>Web/H5、WebView 一律是}
+    N -- 否 --> O
+    N -- 是 --> D[長邊大於 2048px 時<br/>等比例縮到 2048px]
+    D --> K{縮圖、繪圖成功}
+    K -- 否 --> O
+    K -- 是 --> E[以品質 0.8 輸出 WebP]
+    E --> F{有輸出 WebP<br/>編碼丟出例外算沒有}
+    F -- 否 --> G[改以品質 0.8 輸出 JPEG<br/>iOS Safari／WKWebView／無 WebP 編碼器的 App]
+    G --> J{有輸出 JPEG}
+    J -- 否 --> O
+    J -- 是 --> H
+    F -- 是 --> H{輸出檔大於 2,097,152 bytes}
+    O --> H
+    H -- 是 --> X[顯示對話框<br/>存款兩處 PAYMENT.UPLOAD_FILE_TOO_LARGE<br/>KYC KYC.UPLOAD_FILE_TOO_LARGE<br/>上傳框維持選檔前的內容]
+    H -- 否 --> P[放進上傳欄位<br/>可解碼：預覽與 ×<br/>無法解碼：原檔檔名與 ×<br/>送出時上傳輸出檔]
+    classDef step fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef fail fill:#fdecea,stroke:#c0392b,color:#7f1d1d
+    classDef ok fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class A,O,D,E,G step
+    class S,C,N,K,F,J,H decision
+    class X,Z fail
+    class P ok

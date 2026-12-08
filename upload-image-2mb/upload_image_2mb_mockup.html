@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload Image 2MB — Mockup (#25701)</title>
+<style>
+  :root { --bg:#0b0b12; --panel:#000; --purple:#8e3aa8; --purple-d:#5b1f70; --grey:#3a3a3a; --text:#fff; --muted:#bbb; --pink:#d63bd6; --red:#ff3b3b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: "Segoe UI", Arial, sans-serif; background:#1c1c24; color:var(--text); }
+  header.top { background:#15131f; padding:12px 24px; display:flex; align-items:center; gap:16px; border-bottom:4px solid var(--purple); }
+  header.top .logo { font-weight:700; color:#e0b84a; font-size:22px; }
+  header.top .sp { flex:1; }
+  .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .toolbar label { font-size:13px; color:var(--muted); }
+  select, button { font-family:inherit; }
+  .tabs { display:flex; gap:4px; padding:12px 24px 0; background:#15131f; }
+  .tab { padding:10px 16px; background:#2a2638; color:var(--muted); border:0; cursor:pointer; border-radius:6px 6px 0 0; }
+  .tab.active { background:var(--purple); color:#fff; }
+  main { max-width:1080px; margin:0 auto; padding:24px; }
+  .panel { background:var(--panel); padding:24px 28px; border-radius:4px; }
+  h2.sec { margin:0 0 18px; font-size:20px; border-left:6px solid var(--purple); padding-left:10px; }
+  .field-title { font-weight:700; margin:18px 0 10px; }
+  .upload { position:relative; width:286px; height:146px; border-radius:8px; background:#4a4a4a; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; cursor:pointer; overflow:hidden; }
+  .upload:hover { background:#555; }
+  .upload .btn-like { border:1px solid #bbb; color:#ccc; font-size:13px; padding:6px 10px; border-radius:3px; }
+  .upload img { max-width:100%; max-height:100%; }
+  .upload .x { position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%; background:#fff; color:#000; border:0; cursor:pointer; font-weight:700; }
+  .kyc-upload { width:300px; height:90px; border:1px dashed #888; border-radius:4px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; gap:4px; position:relative; overflow:hidden; }
+  .kyc-upload .plus { width:22px; height:22px; border:1px solid #ccc; display:flex; align-items:center; justify-content:center; }
+  .kyc-upload .t1 { color:var(--pink); font-size:12px; font-weight:700; }
+  .kyc-upload .t2 { font-size:12px; }
+  .kyc-upload img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#111; }
+  .kyc-upload .x { position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; background:#fff; color:#000; border:0; cursor:pointer; font-weight:700; z-index:1; }
+  .muted { color:var(--muted); font-size:13px; }
+  .pink { color:var(--pink); }
+  input.txt { background:#fff; color:#000; border:1px solid #888; border-radius:3px; padding:8px 10px; width:300px; }
+  input.ro { background:#555; color:#fff; border:0; border-radius:3px; padding:8px 10px; width:300px; }
+  .btn { background:#5a5a5a; color:#ccc; border:0; padding:10px 24px; border-radius:3px; cursor:pointer; }
+  .btn.primary { background:var(--purple-d); color:#fff; }
+  table.kv { border-collapse:collapse; margin:8px 0 16px; }
+  table.kv td { border:1px solid #888; padding:10px 14px; min-width:150px; }
+  .result { margin-top:12px; font-size:13px; background:#111; border:1px solid #333; padding:10px 12px; border-radius:4px; display:none; }
+  .result.show { display:block; }
+  .new { display:inline-block; background:#e11d48; color:#fff; font-size:11px; font-weight:700; padding:1px 6px; border-radius:3px; margin-left:6px; vertical-align:middle; }
+  /* dialog (existing style from DEV screenshot) */
+  .mask { position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:flex-start; justify-content:center; padding-top:120px; z-index:10; }
+  .mask.show { display:flex; }
+  .dlg { width:340px; background:#000; border-radius:2px; overflow:hidden; }
+  .dlg .hd { background:linear-gradient(90deg,#6a1e86,#9b3bb5); height:34px; display:flex; justify-content:flex-end; align-items:center; padding:0 10px; }
+  .dlg .hd button { background:none; border:0; color:#fff; font-size:18px; cursor:pointer; }
+  .dlg .bd { padding:22px 20px; text-align:center; }
+  .dlg .ic { width:54px; height:54px; border-radius:50%; background:var(--red); margin:0 auto 14px; color:#fff; font-size:34px; font-weight:900; line-height:54px; }
+  .dlg .ok { width:100%; margin-top:20px; background:#3b0f4a; color:#fff; border:0; padding:12px; border-radius:3px; cursor:pointer; }
+  /* RD notes */
+  .rd { display:none; background:#fff8db; color:#4a3b00; border-left:4px solid #e0a800; padding:10px 12px; margin:10px 0; font-size:13px; line-height:1.6; border-radius:3px; }
+  body.show-rd .rd { display:block; }
+  .rd b { color:#7a4b00; }
+  .rd code, .rd .c { background:#fff0b3; padding:0 3px; border-radius:2px; font-family:Menlo,monospace; font-size:12px; }
+  table.i18n { border-collapse:collapse; width:100%; font-size:13px; background:#fff; color:#111; }
+  table.i18n th, table.i18n td { border:1px solid #ccc; padding:6px 8px; text-align:left; vertical-align:top; }
+  table.i18n th { background:#3b82f6; color:#fff; }
+  .hide { display:none !important; }
+  .flex { display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; }
+.fname{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#111;font-size:13px;word-break:break-all;padding:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="logo">LNPLAY</span>
+  <span class="sp"></span>
+  <div class="toolbar">
+    <label for="lang">Language</label>
+    <select id="lang"></select>
+    <label for="platform">DEMO：模擬端</label>
+    <select id="platform">
+      <option value="web">Web/H5（能輸出 WebP）</option>
+      <option value="app-jpeg">不能輸出 WebP（iOS Safari／無 WebP 編碼器的 App）</option>
+      
+    </select>
+    <label><input type="checkbox" id="rdToggle" checked> RD 註記</label>
+  </div>
+</header>
+<nav class="tabs">
+  <button class="tab active" data-tab="deposit">Deposit</button>
+  <button class="tab" data-tab="result">Deposit Result</button>
+  <button class="tab" data-tab="kyc">KYC</button>
+  <button class="tab" data-tab="i18n">i18n</button>
+</nav>
+
+<main>
+  <div class="rd">
+    <b>本需求改什麼（#25701）</b>：玩家前台三個上傳點（建立存款單、建單後的結果頁補傳、KYC）改成「前端先壓縮、壓縮後不得大於 2MB」；超過時的提示改用 i18n。標 <span class="new">NEW</span> 的是改動處，其餘照 DEV 現況（lnplay1，2026-12-08 量測）。<br>
+    <b>2MB 的定義</b>：<code>2,097,152</code> bytes（含）。輸出檔大於 <code>2,097,152</code> bytes 時，前端擋下。<br>
+    <b>後端</b>：上限已是 2MB，本需求不改後端上限。<br>
+    <b>上方工具列</b>：<code>Language</code> 切換 i18n 語系；<code>DEMO：模擬端</code> 切換能不能輸出 WebP（上線不存在）。<br><b>既有文字</b>：存款頁的印尼文欄位照 DEV 現況畫，不隨 <code>Language</code> 切換；只有本需求的 i18n 文字會切換。
+  </div>
+
+  <!-- ===== Deposit ===== -->
+  <section id="tab-deposit" class="panel">
+    <h2 class="sec">Deposit</h2>
+    <div class="field-title">*Jumlah Deposit</div>
+    <input class="txt" placeholder="100-10,000" value="100"> <span class="muted">IDR(K)</span>
+    <div class="field-title">Upload Bukti Transfer：<span class="new">NEW</span></div>
+    <div class="flex">
+      <div>
+        <label class="upload" id="up-deposit">
+          <span style="font-size:34px;color:#999">☁</span>
+          <span class="btn-like">Upload Bukti Transfer</span>
+          <input type="file" class="hide" accept=".jpg,.jpeg,.png,.webp">
+        </label>
+        <div class="muted" id="hint-deposit"></div>
+        <div class="result" id="res-deposit"></div>
+      </div>
+      <div class="rd" style="max-width:520px;margin-top:0">
+        <b>選檔格式</b>：<code>accept=".jpg,.jpeg,.png,.webp"</code>（現況是 <code>.jpg,.png</code>）。<br>
+        <b>提示</b>：上傳框下方顯示 i18n <code>PAYMENT.UPLOAD_FILE_HINT</code>（新增），<code>{0}</code> 帶入 <code>2MB</code>。<br>
+        <b>格式檢查</b>：原檔不是 JPG、PNG、WebP 時，前端不放進上傳欄位，也不顯示訊息。前端依 MIME 判斷；MIME 是空字串時依副檔名判斷。<br>
+        <b>選檔後</b>前端依序處理（Web/H5、App 相同）：<br>
+        1. 圖片無法解碼時，輸出檔是原檔，跳到第 5 步。原生 App 無法縮圖時也一樣；Web/H5 與 WebView 一律縮圖。<br>
+        2. 圖片長邊大於 2048px 時，前端等比例縮到長邊 2048px；長邊不大於 2048px 時不縮。縮小後寬高都不小於 1px。縮圖或繪圖丟出例外時，輸出檔是原檔，跳到第 5 步。<br>
+        3. 前端以品質 0.8 輸出 WebP（Web/H5 用 <code>canvas.toBlob(cb, 'image/webp', 0.8)</code>）。<br>
+        4. 沒有輸出 WebP 時（<code>null</code>、<code>blob.type</code> 不是 <code>image/webp</code>、或丟出例外），前端改以品質 0.8 輸出 JPEG。iOS Safari／WKWebView 走這步。JPEG 也沒有輸出時，輸出檔是原檔。<br>
+        5. 輸出檔大於 <code>2,097,152</code> bytes 時，前端顯示超過大小的對話框，上傳框維持選檔前的內容。<br>
+        6. 輸出檔不大於 <code>2,097,152</code> bytes 時，前端放進上傳欄位：可解碼顯示預覽，無法解碼顯示原檔檔名。送出時上傳輸出檔。<br>
+        <b>必填</b>：存款兩處選填（不改）；KYC 依後台設定（不改）。<br>
+        <b>檔名</b>：WebP 是原檔主檔名＋<code>.webp</code>，JPEG 是原檔主檔名＋<code>.jpg</code>，原檔照原檔名與 MIME；原檔 MIME 是空字串時依副檔名補 MIME。<br>
+        <b>連續選檔</b>：前端只採用最後一次選檔的結果；最後一次選的檔不是支援格式時，不採用任何一次的結果。<br>
+        <b>後端（API）</b>：三支上傳 API 都接受 <code>image/webp</code>、<code>image/jpeg</code>、<code>image/png</code>；大小上限 2MB 不改；確認 Agent BO、Admin BO 審單頁與 KYC 審核頁能顯示 WebP，不能顯示時回報 PM。<br>
+        上傳時機與 API 不改：建單時隨表單送出。
+      </div>
+    </div>
+    <div style="margin-top:24px;display:flex;gap:14px;align-items:center">
+      <button class="btn">Deposit</button>
+      <span class="muted">⚠ Pastikan Dana Deposit Telah Terkirim Sebelum Menekan Tombol DEPOSIT</span>
+    </div>
+  </section>
+
+  <!-- ===== Deposit Result ===== -->
+  <section id="tab-result" class="panel hide">
+    <h2 class="sec">Deposit</h2>
+    <div class="field-title">Rekening Penerima:</div>
+    <table class="kv">
+      <tr><td>Nama Bank</td><td>BANK AGRIS</td></tr>
+      <tr><td>Cabang</td><td>agris02</td></tr>
+      <tr><td>No Rekening</td><td>Account Name202303310000025</td></tr>
+      <tr><td>Nama di Rekening Bank</td><td>agris02</td></tr>
+    </table>
+    <div class="field-title">Upload Bukti Transfer：<span class="new">NEW</span></div>
+    <div class="flex">
+      <div>
+        <label class="upload" id="up-result">
+          <span style="font-size:34px;color:#999">☁</span>
+          <span class="btn-like">Upload Bukti Transfer</span>
+          <input type="file" class="hide" accept=".jpg,.jpeg,.png,.webp">
+        </label>
+        <div class="muted" id="hint-result"></div>
+        <div class="result" id="res-result"></div>
+      </div>
+      <div class="rd" style="max-width:520px;margin-top:0">
+        <b>建單成功後的結果頁補傳</b>（API <code>player-service/s/upload-deposit-info</code>）：提示 <code>PAYMENT.UPLOAD_FILE_HINT</code>、格式檢查、壓縮、2MB 檢查、對話框，都與建立存款單相同。<br>
+        畫面照 Redmine #25701 的截圖畫；結果頁的其他區塊本需求不改動。
+      </div>
+    </div>
+    <div class="field-title">Nomor Transaksi： <span class="pink">DDR202612070000002</span></div>
+    <div class="pink" style="font-size:14px">Form Deposit berhasil dibuat, segera lakukan transfer deposit ke Bank di bawah ini sebelum waktu habis.</div>
+  </section>
+
+  <!-- ===== KYC ===== -->
+  <section id="tab-kyc" class="panel hide">
+    <h2 class="sec">Identity Verification KYC</h2>
+    <div class="field-title">123</div>
+    <div class="flex">
+      <div>
+        <label class="kyc-upload" id="up-kyc">
+          <span class="plus">+</span>
+          <span class="t1">Upload File</span>
+          <span class="t2" id="kycHint"></span> <span class="new" style="position:absolute;top:4px;right:4px">NEW</span>
+          <input type="file" class="hide" accept=".jpg,.jpeg,.png,.webp">
+        </label>
+        <div class="result" id="res-kyc"></div>
+      </div>
+      <div class="rd" style="max-width:520px;margin-top:0">
+        <b>提示文字</b>：i18n <code>KYC.UPLOAD_FILE_HINT</code> 改成支援 WebP、大小用 <code>{0}</code> 帶入 <code>2MB</code>（i18n 已有這個 key，現值是 <code>Support JPG, PNG, Maximum 1MB</code>）。<br>
+        <b>選檔格式</b>：<code>accept=".jpg,.jpeg,.png,.webp"</code>（現況 accept 是空字串，不限格式）。<br>
+        格式檢查、壓縮、2MB 檢查與對話框都與存款相同；對話框用 <code>KYC.UPLOAD_FILE_TOO_LARGE</code>。<br>
+        KYC 頁的標題與欄位名稱由後台設定（DEV 上是 <code>test</code>、<code>123</code>），本需求不改動。
+      </div>
+    </div>
+    <button class="btn" style="margin-top:24px;width:350px">Submit Verification</button>
+  </section>
+
+  <!-- ===== i18n ===== -->
+  <section id="tab-i18n" class="panel hide">
+    <h2 class="sec">i18n</h2>
+    <div class="rd">
+      前端寫進 <code>https://i18n.ogp99.xyz/</code> 的 PC 與 MOBILE 兩個頁籤。<code>{0}</code> 由前端帶入 <code>2MB</code>。<br>
+      <code>PAYMENT.UPLOAD_FILE_TOO_LARGE</code> 是新 key；<code>KYC.UPLOAD_FILE_HINT</code> 是改既有 key 的值；<code>KYC.UPLOAD_FILE_TOO_LARGE</code> 是新 key；<code>PAYMENT.UPLOAD_FILE_HINT</code> 是新 key，值與 <code>KYC.UPLOAD_FILE_HINT</code> 相同。<br>
+      前端寫入這兩個頁籤後，取代寫死的 <code>Upload file size must be less than 1MB</code>。
+    </div>
+    <div style="overflow-x:auto"><table class="i18n" id="i18nTable"></table></div>
+  </section>
+</main>
+
+<div class="mask" id="mask">
+  <div class="dlg">
+    <div class="hd"><button id="dlgX" aria-label="Close">×</button></div>
+    <div class="bd">
+      <div class="ic">!</div>
+      <div id="dlgMsg"></div>
+      <button class="ok" id="dlgOk">Ok</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LIMIT_BYTES = 2 * 1024 * 1024;      // 2,097,152
+const MAX_EDGE = 2048;
+const QUALITY = 0.8;
+const SIZE_LABEL = "2MB";
+const LANGS = ["EN","ES","HI","HK","ID","JP","KR","PT","TH","TL","VI","ZH","MY"];
+const I18N = {
+  "PAYMENT.UPLOAD_FILE_TOO_LARGE": {
+    EN:"The file is too large. The maximum file size is {0}.",
+    ES:"El archivo es demasiado grande. El tamaño máximo es {0}.",
+    HI:"फ़ाइल बहुत बड़ी है। अधिकतम आकार {0} है।",
+    HK:"檔案過大，大小上限為 {0}。",
+    ID:"Ukuran file terlalu besar. Ukuran maksimal adalah {0}.",
+    JP:"ファイルサイズが大きすぎます。最大サイズは {0} です。",
+    KR:"파일이 너무 큽니다. 최대 크기는 {0}입니다.",
+    PT:"O arquivo é muito grande. O tamanho máximo é {0}.",
+    TH:"ไฟล์มีขนาดใหญ่เกินไป ขนาดสูงสุดคือ {0}",
+    TL:"Masyadong malaki ang file. Ang maximum na laki ay {0}.",
+    VI:"Tệp quá lớn. Kích thước tối đa là {0}.",
+    ZH:"文件过大，大小上限为 {0}。",
+    MY:"ဖိုင်အရွယ်အစား ကြီးလွန်းပါသည်။ အများဆုံး {0} ဖြစ်ရပါမည်။"
+  },
+  "KYC.UPLOAD_FILE_TOO_LARGE": null, // same values as PAYMENT.UPLOAD_FILE_TOO_LARGE (filled below)
+  "PAYMENT.UPLOAD_FILE_HINT": null,   // same values as KYC.UPLOAD_FILE_HINT (filled below)
+  "KYC.UPLOAD_FILE_HINT": {
+    EN:"Support JPG, PNG, WebP, Maximum {0}",
+    ES:"Admite JPG, PNG, WebP, máximo {0}",
+    HI:"JPG, PNG, WebP समर्थित, अधिकतम {0}",
+    HK:"支援 JPG、PNG、WebP，上限 {0}",
+    ID:"Mendukung JPG, PNG, WebP, maksimal {0}",
+    JP:"JPG、PNG、WebP 対応、最大 {0}",
+    KR:"JPG, PNG, WebP 지원, 최대 {0}",
+    PT:"Suporta JPG, PNG, WebP, máximo {0}",
+    TH:"รองรับ JPG, PNG, WebP สูงสุด {0}",
+    TL:"Sinusuportahan ang JPG, PNG, WebP, maximum {0}",
+    VI:"Hỗ trợ JPG, PNG, WebP, tối đa {0}",
+    ZH:"支持 JPG、PNG、WebP，上限 {0}",
+    MY:"JPG, PNG, WebP ပံ့ပိုးသည်၊ အများဆုံး {0}"
+  }
+};
+I18N["KYC.UPLOAD_FILE_TOO_LARGE"] = I18N["PAYMENT.UPLOAD_FILE_TOO_LARGE"];
+I18N["PAYMENT.UPLOAD_FILE_HINT"] = I18N["KYC.UPLOAD_FILE_HINT"];
+
+const $ = (s) => document.querySelector(s);
+const t = (key) => (I18N[key][$("#lang").value] || I18N[key].EN).replace("{0}", SIZE_LABEL);
+
+// language selector
+LANGS.forEach(l => { const o = document.createElement("option"); o.value = l; o.textContent = l; $("#lang").appendChild(o); });
+$("#lang").value = "ID";
+function renderTexts() {
+  $("#kycHint").textContent = t("KYC.UPLOAD_FILE_HINT");
+  $("#hint-deposit").textContent = $("#hint-result").textContent = t("PAYMENT.UPLOAD_FILE_HINT");
+}
+$("#lang").addEventListener("change", renderTexts);
+
+// i18n table
+(function buildTable() {
+  const tb = $("#i18nTable");
+  tb.innerHTML = "<tr><th>Category</th><th>Key</th>" + LANGS.map(l => `<th>${l}</th>`).join("") + "</tr>";
+  Object.entries(I18N).forEach(([k, v]) => {
+    const [cat, key] = k.split(".");
+    tb.innerHTML += `<tr><td>${cat}</td><td>${key}</td>` + LANGS.map(l => `<td>${v[l]}</td>`).join("") + "</tr>";
+  });
+})();
+
+// tabs
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === b));
+  ["deposit","result","kyc","i18n"].forEach(n => $("#tab-" + n).classList.toggle("hide", n !== b.dataset.tab));
+}));
+
+// RD toggle
+const syncRd = () => document.body.classList.toggle("show-rd", $("#rdToggle").checked);
+$("#rdToggle").addEventListener("change", syncRd); syncRd();
+
+// dialog
+const closeDlg = () => $("#mask").classList.remove("show");
+$("#dlgOk").addEventListener("click", closeDlg);
+$("#dlgX").addEventListener("click", closeDlg);
+function showTooLarge(key) { $("#dlgMsg").textContent = t(key); $("#mask").classList.add("show"); }
+
+// ---- reference implementation of the compression rule ----
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => resolve({ img, url });
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
+    img.src = url;
+  });
+}
+function toBlob(canvas, type, q) { return new Promise(r => canvas.toBlob(r, type, q)); }
+
+const OK_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const OK_EXT = /\.(jpe?g|png|webp)$/i;
+const isSupported = (f) => f.type ? OK_TYPES.includes(f.type) : OK_EXT.test(f.name);
+const baseName = (n) => n.replace(/\.[^.]*$/, "");
+const EXT_MIME = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+// 原檔 MIME 是空字串時，依副檔名補 MIME
+const asOriginal = (f) => f.type ? f : new File([f], f.name, { type: EXT_MIME[f.name.split(".").pop().toLowerCase()] });
+async function encode(c, type) { try { const b = await toBlob(c, type, QUALITY); return b && b.type === type ? b : null; } catch { return null; } }
+
+async function compress(file, platform) {
+  let loaded;
+  try { loaded = await loadImage(file); } catch { return { blob: asOriginal(file), decoded: false, note: "無法解碼，用原檔" }; }
+  const { img, url } = loaded;
+  let c, w, h, scale;
+  try {
+    scale = Math.min(1, MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+    w = Math.max(1, Math.round(img.naturalWidth * scale)); h = Math.max(1, Math.round(img.naturalHeight * scale));
+    c = document.createElement("canvas"); c.width = w; c.height = h;
+    c.getContext("2d").drawImage(img, 0, 0, w, h);
+  } catch { URL.revokeObjectURL(url); return { blob: asOriginal(file), decoded: true, note: "繪圖失敗，用原檔" }; }
+  URL.revokeObjectURL(url);
+  const size = scale < 1 ? `縮到 ${w}×${h}` : `${w}×${h}（不縮）`;
+  // DEMO：「不能輸出 WebP」模擬 iOS Safari／沒有 WebP 編碼器的 App
+  let out = platform === "app-jpeg" ? null : await encode(c, "image/webp");
+  if (out) return { blob: new File([out], baseName(file.name) + ".webp", { type: "image/webp" }), decoded: true, note: `${size}，WebP` };
+  out = await encode(c, "image/jpeg");
+  if (out) return { blob: new File([out], baseName(file.name) + ".jpg", { type: "image/jpeg" }), decoded: true, note: `${size}，沒有 WebP → JPEG` };
+  return { blob: asOriginal(file), decoded: true, note: "編碼失敗，用原檔" };
+}
+
+function wire(boxId, resId, errKey) {
+  const box = $("#" + boxId), input = box.querySelector("input"), res = $("#" + resId);
+  let seq = 0;
+  input.addEventListener("change", async () => {
+    const f = input.files[0]; input.value = "";
+    if (!f) return;
+    const my = ++seq;                             // 先讓較早的選檔失效
+    if (!isSupported(f)) return;                  // 不支援的格式：靜默不放進欄位
+    const { blob, decoded, note } = await compress(f, $("#platform").value);
+    if (my !== seq) return;                       // 只採用最後一次選檔
+    const fmt = (n) => n.toLocaleString("en-US") + " bytes";
+    res.classList.add("show");
+    if (blob.size > LIMIT_BYTES) {
+      res.textContent = `DEMO：原檔 ${fmt(f.size)} → ${note} → ${fmt(blob.size)}，大於 2,097,152 bytes，擋下。`;
+      Object.assign(res.dataset, { type: blob.type, size: blob.size, blocked: "1" });
+      showTooLarge(errKey);
+      return;
+    }
+    res.textContent = `DEMO：原檔 ${fmt(f.size)} → ${note} → ${blob.name}，${fmt(blob.size)}（${blob.type}），可上傳。`;
+    Object.assign(res.dataset, { type: blob.type, size: blob.size, blocked: "0", name: blob.name });
+    box.querySelectorAll("img,.x,.fname").forEach(n => n.remove());
+    let shown;
+    if (decoded) { shown = document.createElement("img"); shown.src = URL.createObjectURL(blob); }
+    else { shown = document.createElement("span"); shown.className = "fname"; shown.textContent = f.name; }
+    const x = document.createElement("button"); x.className = "x"; x.textContent = "×"; x.type = "button";
+    x.addEventListener("click", (e) => { e.preventDefault(); seq++; shown.remove(); x.remove(); res.classList.remove("show"); });
+    box.appendChild(shown); box.appendChild(x);
+  });
+}
+wire("up-deposit", "res-deposit", "PAYMENT.UPLOAD_FILE_TOO_LARGE");
+wire("up-result", "res-result", "PAYMENT.UPLOAD_FILE_TOO_LARGE");
+wire("up-kyc", "res-kyc", "KYC.UPLOAD_FILE_TOO_LARGE");
+renderTexts();
+</script>
+</body>
+</html>
