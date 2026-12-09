@@ -72,12 +72,6 @@
   <div class="toolbar">
     <label for="lang">Language</label>
     <select id="lang"></select>
-    <label for="platform">DEMO：模擬端</label>
-    <select id="platform">
-      <option value="web">Web/H5（能輸出 WebP）</option>
-      <option value="app-jpeg">不能輸出 WebP（iOS Safari／無 WebP 編碼器的 App）</option>
-      
-    </select>
     <label><input type="checkbox" id="rdToggle" checked> RD 註記</label>
   </div>
 </header>
@@ -90,10 +84,11 @@
 
 <main>
   <div class="rd">
-    <b>本需求改什麼（#25701）</b>：玩家前台三個上傳點（建立存款單、建單後的結果頁補傳、KYC）改成「前端先壓縮、壓縮後不得大於 2MB」；超過時的提示改用 i18n。標 <span class="new">NEW</span> 的是改動處，其餘照 DEV 現況（lnplay1，2026-12-08 量測）。<br>
+    <b>本需求改什麼（#25701）</b>：玩家前台三個上傳點（建立存款單、建單後的結果頁補傳、KYC）改成「前端先壓縮成 JPEG、壓縮後不得大於 2MB」；超過時的提示改用 i18n。標 <span class="new">NEW</span> 的是改動處，其餘照 DEV 現況（lnplay1，2026-12-08 量測）。<br>
     <b>2MB 的定義</b>：<code>2,097,152</code> bytes（含）。輸出檔大於 <code>2,097,152</code> bytes 時，前端擋下。<br>
-    <b>後端</b>：上限已是 2MB，本需求不改後端上限。<br>
-    <b>上方工具列</b>：<code>Language</code> 切換 i18n 語系；<code>DEMO：模擬端</code> 切換能不能輸出 WebP（上線不存在）。<br><b>既有文字</b>：存款頁的印尼文欄位照 DEV 現況畫，不隨 <code>Language</code> 切換；只有本需求的 i18n 文字會切換。
+    <b>後端</b>：不改，上傳大小上限維持 10MB；不支援 WebP（選檔不收、也不輸出），後端只會收到 JPEG 或原檔。<br>
+    <b>本 mockup 只畫 Web/H5</b>。iOS、Android：三個上傳點（含 KYC）都要壓縮，壓縮方式由 App 決定，輸出檔一律是 JPEG；輸出檔大於 <code>2,097,152</code> bytes 時，App 用同一組 i18n key 顯示錯誤訊息，畫面由 App 決定，不上傳。App 不做選檔格式檢查。<br>
+    <b>上方工具列</b>：<code>Language</code> 切換 i18n 語系。<br><b>既有文字</b>：存款頁的印尼文欄位照 DEV 現況畫，不隨 <code>Language</code> 切換；只有本需求的 i18n 文字會切換。
   </div>
 
   <!-- ===== Deposit ===== -->
@@ -107,26 +102,24 @@
         <label class="upload" id="up-deposit">
           <span style="font-size:34px;color:#999">☁</span>
           <span class="btn-like">Upload Bukti Transfer</span>
-          <input type="file" class="hide" accept=".jpg,.jpeg,.png,.webp">
+          <input type="file" class="hide" accept=".jpg,.jpeg,.png">
         </label>
         <div class="muted" id="hint-deposit"></div>
         <div class="result" id="res-deposit"></div>
       </div>
       <div class="rd" style="max-width:520px;margin-top:0">
-        <b>選檔格式</b>：<code>accept=".jpg,.jpeg,.png,.webp"</code>（現況是 <code>.jpg,.png</code>）。<br>
+        <b>選檔格式</b>：<code>accept=".jpg,.jpeg,.png"</code>（現況是 <code>.jpg,.png</code>）。<br>
         <b>提示</b>：上傳框下方顯示 i18n <code>PAYMENT.UPLOAD_FILE_HINT</code>（新增），<code>{0}</code> 帶入 <code>2MB</code>。<br>
-        <b>格式檢查</b>：原檔不是 JPG、PNG、WebP 時，前端不放進上傳欄位，也不顯示訊息。前端依 MIME 判斷；MIME 是空字串時依副檔名判斷。<br>
-        <b>選檔後</b>前端依序處理（Web/H5、App 相同）：<br>
-        1. 圖片無法解碼時，輸出檔是原檔，跳到第 5 步。原生 App 無法縮圖時也一樣；Web/H5 與 WebView 一律縮圖。<br>
-        2. 圖片長邊大於 2048px 時，前端等比例縮到長邊 2048px；長邊不大於 2048px 時不縮。縮小後寬高都不小於 1px。縮圖或繪圖丟出例外時，輸出檔是原檔，跳到第 5 步。<br>
-        3. 前端以品質 0.8 輸出 WebP（Web/H5 用 <code>canvas.toBlob(cb, 'image/webp', 0.8)</code>）。<br>
-        4. 沒有輸出 WebP 時（<code>null</code>、<code>blob.type</code> 不是 <code>image/webp</code>、或丟出例外），前端改以品質 0.8 輸出 JPEG。iOS Safari／WKWebView 走這步。JPEG 也沒有輸出時，輸出檔是原檔。<br>
-        5. 輸出檔大於 <code>2,097,152</code> bytes 時，前端顯示超過大小的對話框，上傳框維持選檔前的內容。<br>
-        6. 輸出檔不大於 <code>2,097,152</code> bytes 時，前端放進上傳欄位：可解碼顯示預覽，無法解碼顯示原檔檔名。送出時上傳輸出檔。<br>
+        <b>格式檢查</b>：原檔不是 JPG、PNG 時，前端不放進上傳欄位，也不顯示訊息。前端依 MIME 判斷；MIME 是空字串時依副檔名判斷。<br>
+        <b>選檔後</b> Web/H5 前端依序處理：<br>
+        1. 圖片無法解碼時，輸出檔是原檔，跳到第 4 步。<br>
+        2. 圖片長邊大於 2048px 時，前端等比例縮到長邊 2048px；長邊不大於 2048px 時不縮。縮小後寬高都不小於 1px。縮圖或繪圖丟出例外時，輸出檔是原檔，跳到第 4 步。<br>
+        3. 前端用 <code>canvas.toBlob(cb, 'image/jpeg', 0.8)</code> 輸出 JPEG（原檔是 PNG 也一樣）。沒有輸出 JPEG 時（<code>null</code>、<code>blob.type</code> 不是 <code>image/jpeg</code>、或丟出例外），輸出檔是原檔。<br>
+        4. 輸出檔大於 <code>2,097,152</code> bytes 時，前端顯示超過大小的對話框，上傳框維持選檔前的內容。<br>
+        5. 輸出檔不大於 <code>2,097,152</code> bytes 時，前端放進上傳欄位：可解碼顯示預覽，無法解碼顯示原檔檔名。送出時上傳輸出檔。<br>
         <b>必填</b>：存款兩處選填（不改）；KYC 依後台設定（不改）。<br>
-        <b>檔名</b>：WebP 是原檔主檔名＋<code>.webp</code>，JPEG 是原檔主檔名＋<code>.jpg</code>，原檔照原檔名與 MIME；原檔 MIME 是空字串時依副檔名補 MIME。<br>
+        <b>檔名</b>：JPEG 是原檔主檔名＋<code>.jpg</code>，原檔照原檔名與 MIME；原檔 MIME 是空字串時依副檔名補 MIME。<br>
         <b>連續選檔</b>：前端只採用最後一次選檔的結果；最後一次選的檔不是支援格式時，不採用任何一次的結果。<br>
-        <b>後端（API）</b>：三支上傳 API 都接受 <code>image/webp</code>、<code>image/jpeg</code>、<code>image/png</code>；大小上限 2MB 不改；確認 Agent BO、Admin BO 審單頁與 KYC 審核頁能顯示 WebP，不能顯示時回報 PM。<br>
         上傳時機與 API 不改：建單時隨表單送出。
       </div>
     </div>
@@ -152,7 +145,7 @@
         <label class="upload" id="up-result">
           <span style="font-size:34px;color:#999">☁</span>
           <span class="btn-like">Upload Bukti Transfer</span>
-          <input type="file" class="hide" accept=".jpg,.jpeg,.png,.webp">
+          <input type="file" class="hide" accept=".jpg,.jpeg,.png">
         </label>
         <div class="muted" id="hint-result"></div>
         <div class="result" id="res-result"></div>
@@ -176,13 +169,13 @@
           <span class="plus">+</span>
           <span class="t1">Upload File</span>
           <span class="t2" id="kycHint"></span> <span class="new" style="position:absolute;top:4px;right:4px">NEW</span>
-          <input type="file" class="hide" accept=".jpg,.jpeg,.png,.webp">
+          <input type="file" class="hide" accept=".jpg,.jpeg,.png">
         </label>
         <div class="result" id="res-kyc"></div>
       </div>
       <div class="rd" style="max-width:520px;margin-top:0">
-        <b>提示文字</b>：i18n <code>KYC.UPLOAD_FILE_HINT</code> 改成支援 WebP、大小用 <code>{0}</code> 帶入 <code>2MB</code>（i18n 已有這個 key，現值是 <code>Support JPG, PNG, Maximum 1MB</code>）。<br>
-        <b>選檔格式</b>：<code>accept=".jpg,.jpeg,.png,.webp"</code>（現況 accept 是空字串，不限格式）。<br>
+        <b>提示文字</b>：i18n <code>KYC.UPLOAD_FILE_HINT</code> 只改大小，用 <code>{0}</code> 帶入 <code>2MB</code>（i18n 已有這個 key，現值是 <code>Support JPG, PNG, Maximum 1MB</code>）。<br>
+        <b>選檔格式</b>：<code>accept=".jpg,.jpeg,.png"</code>（現況 accept 是空字串，不限格式）。<br>
         格式檢查、壓縮、2MB 檢查與對話框都與存款相同；對話框用 <code>KYC.UPLOAD_FILE_TOO_LARGE</code>。<br>
         KYC 頁的標題與欄位名稱由後台設定（DEV 上是 <code>test</code>、<code>123</code>），本需求不改動。
       </div>
@@ -238,19 +231,19 @@ const I18N = {
   "KYC.UPLOAD_FILE_TOO_LARGE": null, // same values as PAYMENT.UPLOAD_FILE_TOO_LARGE (filled below)
   "PAYMENT.UPLOAD_FILE_HINT": null,   // same values as KYC.UPLOAD_FILE_HINT (filled below)
   "KYC.UPLOAD_FILE_HINT": {
-    EN:"Support JPG, PNG, WebP, Maximum {0}",
-    ES:"Admite JPG, PNG, WebP, máximo {0}",
-    HI:"JPG, PNG, WebP समर्थित, अधिकतम {0}",
-    HK:"支援 JPG、PNG、WebP，上限 {0}",
-    ID:"Mendukung JPG, PNG, WebP, maksimal {0}",
-    JP:"JPG、PNG、WebP 対応、最大 {0}",
-    KR:"JPG, PNG, WebP 지원, 최대 {0}",
-    PT:"Suporta JPG, PNG, WebP, máximo {0}",
-    TH:"รองรับ JPG, PNG, WebP สูงสุด {0}",
-    TL:"Sinusuportahan ang JPG, PNG, WebP, maximum {0}",
-    VI:"Hỗ trợ JPG, PNG, WebP, tối đa {0}",
-    ZH:"支持 JPG、PNG、WebP，上限 {0}",
-    MY:"JPG, PNG, WebP ပံ့ပိုးသည်၊ အများဆုံး {0}"
+    EN:"Support JPG, PNG, Maximum {0}",
+    ES:"Admite JPG, PNG, máximo {0}",
+    HI:"JPG, PNG समर्थित, अधिकतम {0}",
+    HK:"支援 JPG、PNG，上限 {0}",
+    ID:"Mendukung JPG, PNG, maksimal {0}",
+    JP:"JPG、PNG 対応、最大 {0}",
+    KR:"JPG, PNG 지원, 최대 {0}",
+    PT:"Suporta JPG, PNG, máximo {0}",
+    TH:"รองรับ JPG, PNG สูงสุด {0}",
+    TL:"Sinusuportahan ang JPG, PNG, maximum {0}",
+    VI:"Hỗ trợ JPG, PNG, tối đa {0}",
+    ZH:"支持 JPG、PNG，上限 {0}",
+    MY:"JPG, PNG ပံ့ပိုးသည်၊ အများဆုံး {0}"
   }
 };
 I18N["KYC.UPLOAD_FILE_TOO_LARGE"] = I18N["PAYMENT.UPLOAD_FILE_TOO_LARGE"];
@@ -306,16 +299,16 @@ function loadImage(file) {
 }
 function toBlob(canvas, type, q) { return new Promise(r => canvas.toBlob(r, type, q)); }
 
-const OK_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const OK_EXT = /\.(jpe?g|png|webp)$/i;
+const OK_TYPES = ["image/jpeg", "image/png"];
+const OK_EXT = /\.(jpe?g|png)$/i;
 const isSupported = (f) => f.type ? OK_TYPES.includes(f.type) : OK_EXT.test(f.name);
 const baseName = (n) => n.replace(/\.[^.]*$/, "");
-const EXT_MIME = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+const EXT_MIME = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png" };
 // 原檔 MIME 是空字串時，依副檔名補 MIME
 const asOriginal = (f) => f.type ? f : new File([f], f.name, { type: EXT_MIME[f.name.split(".").pop().toLowerCase()] });
 async function encode(c, type) { try { const b = await toBlob(c, type, QUALITY); return b && b.type === type ? b : null; } catch { return null; } }
 
-async function compress(file, platform) {
+async function compress(file) {
   let loaded;
   try { loaded = await loadImage(file); } catch { return { blob: asOriginal(file), decoded: false, note: "無法解碼，用原檔" }; }
   const { img, url } = loaded;
@@ -328,11 +321,8 @@ async function compress(file, platform) {
   } catch { URL.revokeObjectURL(url); return { blob: asOriginal(file), decoded: true, note: "繪圖失敗，用原檔" }; }
   URL.revokeObjectURL(url);
   const size = scale < 1 ? `縮到 ${w}×${h}` : `${w}×${h}（不縮）`;
-  // DEMO：「不能輸出 WebP」模擬 iOS Safari／沒有 WebP 編碼器的 App
-  let out = platform === "app-jpeg" ? null : await encode(c, "image/webp");
-  if (out) return { blob: new File([out], baseName(file.name) + ".webp", { type: "image/webp" }), decoded: true, note: `${size}，WebP` };
-  out = await encode(c, "image/jpeg");
-  if (out) return { blob: new File([out], baseName(file.name) + ".jpg", { type: "image/jpeg" }), decoded: true, note: `${size}，沒有 WebP → JPEG` };
+  const out = await encode(c, "image/jpeg");
+  if (out) return { blob: new File([out], baseName(file.name) + ".jpg", { type: "image/jpeg" }), decoded: true, note: `${size}，JPEG` };
   return { blob: asOriginal(file), decoded: true, note: "編碼失敗，用原檔" };
 }
 
@@ -344,7 +334,7 @@ function wire(boxId, resId, errKey) {
     if (!f) return;
     const my = ++seq;                             // 先讓較早的選檔失效
     if (!isSupported(f)) return;                  // 不支援的格式：靜默不放進欄位
-    const { blob, decoded, note } = await compress(f, $("#platform").value);
+    const { blob, decoded, note } = await compress(f);
     if (my !== seq) return;                       // 只採用最後一次選檔
     const fmt = (n) => n.toLocaleString("en-US") + " bytes";
     res.classList.add("show");
