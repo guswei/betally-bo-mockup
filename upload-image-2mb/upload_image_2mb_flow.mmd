@@ -1,6 +1,6 @@
 flowchart TD
     A[玩家在上傳點選檔<br/>建立存款單／補傳／KYC] --> W{哪一端}
-    W -- Web/H5 --> S{原檔是 JPG、PNG}
+    W -- Web/H5 --> S{原檔是 JPG、PNG、WebP}
     W -- iOS／Android --> AP[App 自行壓縮<br/>輸出 JPEG]
     S -- 否 --> Z[不放進上傳欄位<br/>不顯示訊息]
     S -- 是 --> C{圖片能解碼}

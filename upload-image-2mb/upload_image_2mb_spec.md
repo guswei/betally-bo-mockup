@@ -27,18 +27,18 @@
 | 名詞 | 意思 |
 |---|---|
 | 上傳點 | 第 1 節表格列出的三處：建立存款單、建單後補傳、KYC |
-| 支援格式 | Web/H5 選檔可選的格式：JPG、PNG（MIME `image/jpeg`、`image/png`） |
+| 支援格式 | Web/H5 選檔可選的格式：JPG、PNG、WebP（MIME `image/jpeg`、`image/png`、`image/webp`） |
 | 輸出檔 | 前端處理後要上傳的檔案。前端沒有產生新檔時，輸出檔就是原檔 |
 | 大小上限 | `2,097,152` bytes（2 × 1024 × 1024） |
 
 ## 3. 選檔與格式檢查（前端（Web/H5））
 
-- Web/H5 三個上傳點的 `input` 設 `accept=".jpg,.jpeg,.png"`。
+- Web/H5 三個上傳點的 `input` 設 `accept=".jpg,.jpeg,.png,.webp"`。
 - 建立存款單的現況是 `accept=".jpg,.png"`。KYC 的現況是空字串（不限格式）。
 - 玩家選檔後，前端先檢查格式。
 - 原檔不是支援格式時，前端不放進上傳欄位，也不顯示訊息。
 - 原檔不是支援格式時，上傳欄位維持選檔前的內容。
-- 前端依原檔的 MIME 判斷格式；MIME 是空字串時，依副檔名判斷（`.jpg`、`.jpeg`、`.png`，不分大小寫）。
+- 前端依原檔的 MIME 判斷格式；MIME 是空字串時，依副檔名判斷（`.jpg`、`.jpeg`、`.png`、`.webp`，不分大小寫）。
 
 ## 4. 上傳框提示（前端（Web/H5、App））
 
@@ -66,7 +66,7 @@
 8. 送出時，前端上傳輸出檔。
 
 - 第 4 步「沒有輸出 JPEG」：回傳的 `blob` 是 `null`，或 `blob.type` 不是 `image/jpeg`。
-- 原檔是 PNG 時，前端一樣輸出 JPEG。
+- 原檔是 PNG 或 WebP 時，前端一樣輸出 JPEG。
 
 ### 5.1 輸出檔的檔名與 MIME
 
@@ -74,7 +74,7 @@
 |---|---|---|
 | JPEG | 原檔主檔名＋`.jpg` | `image/jpeg` |
 | 原檔，原檔 MIME 不是空字串 | 原檔檔名 | 原檔 MIME |
-| 原檔，原檔 MIME 是空字串 | 原檔檔名 | 依副檔名：`.jpg`、`.jpeg` 是 `image/jpeg`；`.png` 是 `image/png` |
+| 原檔，原檔 MIME 是空字串 | 原檔檔名 | 依副檔名：`.jpg`、`.jpeg` 是 `image/jpeg`；`.png` 是 `image/png`；`.webp` 是 `image/webp` |
 
 - 前端用 `new File([資料], 檔名, { type: MIME })` 包成檔案，再放進 `FormData`。
 
@@ -190,7 +190,7 @@ Web/H5 前端在 `https://i18n.ogp99.xyz/` 的 PC 與 MOBILE 兩個頁籤寫入�
 
 - 後端的上傳 API、大小上限（10MB）與系統訊息 `100090015` 不改。
 - API 前面的 2MB 限制由 Server Team 移除，不在本需求的 RD 工作內。
-- 本需求不支援 WebP：Web/H5 選檔不收，前端也不輸出。
+- 前端不輸出 WebP。iOS、Android 不支援 WebP。
 - 已上傳的舊圖不重新壓縮。
 - Agent BO 與 Admin BO 的上傳不改。
 - 支援格式以外的格式（包含 HEIC、GIF）在 Web/H5 不支援。

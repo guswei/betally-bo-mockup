@@ -20,14 +20,14 @@ N/A —— 本案改提示文字與上傳前的處理，現況沒有「因檔案
 
 | # | 變更 (FR) | 說明 |
 |---|---|---|
-| FR-1 | Web/H5 選檔與格式檢查 | 三個上傳點的支援格式是 JPG、PNG（維持現況，不收 WebP）。Web/H5 設 `accept=".jpg,.jpeg,.png"`。原檔不是支援格式時，前端不放進上傳欄位，也不顯示訊息 |
+| FR-1 | Web/H5 選檔與格式檢查 | 三個上傳點的支援格式是 JPG、PNG、WebP。Web/H5 設 `accept=".jpg,.jpeg,.png,.webp"`。原檔不是支援格式時，前端不放進上傳欄位，也不顯示訊息 |
 | FR-2 | Web/H5 上傳前壓縮 | 圖片長邊大於 2048px 時，前端等比例縮到長邊 2048px；長邊不大於 2048px 時不縮。前端以品質 0.8 輸出 JPEG。圖片無法解碼、處理丟出例外、或沒有輸出 JPEG 時，輸出檔是原檔 |
 | FR-3 | Web/H5 壓縮後大小檢查 | 輸出檔大於 `2,097,152` bytes 時，前端顯示對話框，不放進上傳欄位。被擋下時，上傳框維持選檔前的內容。輸出檔不大於 `2,097,152` bytes 時，前端放進上傳欄位：可解碼時顯示預覽與 `×`，無法解碼時顯示原檔檔名與 `×`。送出時上傳輸出檔 |
 | FR-4 | 超過大小的訊息改用 i18n | 存款兩處用 `PAYMENT.UPLOAD_FILE_TOO_LARGE`，KYC 用 `KYC.UPLOAD_FILE_TOO_LARGE`，`{0}` 帶入 `2MB`。Web/H5 與 App 共用 |
 | FR-5 | 上傳框提示改用 i18n | 存款兩處新增 `PAYMENT.UPLOAD_FILE_HINT`，KYC 的 `KYC.UPLOAD_FILE_HINT` 改值，`{0}` 帶入 `2MB`。Web/H5 與 App 共用 |
 | FR-6 | App 壓縮與大小檢查 | iOS、Android 三個上傳點（含 KYC）都壓縮，壓縮方式由 App 決定，輸出檔一律是 JPEG。輸出檔大於 `2,097,152` bytes 時，App 用 FR-4 的 key 顯示錯誤訊息，不上傳。錯誤訊息的畫面由 App 決定 |
 
-範圍：玩家前台 `/management/deposit`（建立存款單）、建單成功後的結果頁（補傳）、`/management/kyc`；Web/H5、iOS App、Android App；i18n 頁的 PC、MOBILE 頁籤。OUT：後端上傳 API 與大小上限（10MB）、系統訊息 `100090015`、WebP、已上傳的舊圖、Agent BO 與 Admin BO 的上傳、HEIC 與 GIF、上傳時機與 API 路徑、KYC 頁的欄位設定。
+範圍：玩家前台 `/management/deposit`（建立存款單）、建單成功後的結果頁（補傳）、`/management/kyc`；Web/H5、iOS App、Android App；i18n 頁的 PC、MOBILE 頁籤。OUT：後端上傳 API 與大小上限（10MB）、系統訊息 `100090015`、輸出 WebP、iOS 與 Android 支援 WebP、已上傳的舊圖、Agent BO 與 Admin BO 的上傳、HEIC 與 GIF、上傳時機與 API 路徑、KYC 頁的欄位設定。
 
 ## 3. 介面設計
 
@@ -44,7 +44,7 @@ Mockup： [玩家前台 Deposit／KYC](https://guswei.github.io/betally-bo-mocku
 
 | 欄位 | 型別/精度 | 必填 | 說明 / enum / 邊界 |
 |---|---|---|---|
-| 建立存款單 `Upload Bukti Transfer` | 圖片檔 | 否（不改） | Web/H5 選檔格式 JPG、PNG。上傳輸出檔（JPEG）。輸出檔大於 `2,097,152` bytes 時前端擋下；後端上限 10MB 不改 |
+| 建立存款單 `Upload Bukti Transfer` | 圖片檔 | 否（不改） | Web/H5 選檔格式 JPG、PNG、WebP。上傳輸出檔（JPEG）。輸出檔大於 `2,097,152` bytes 時前端擋下；後端上限 10MB 不改 |
 | 補傳 `Upload Bukti Transfer` | 圖片檔 | 否（不改） | 同上 |
 | KYC 上傳框 | 圖片檔 | 依 KYC 設定（不改） | 同上 |
 
@@ -59,7 +59,7 @@ N/A —— 本案無 schema 變更。前端上傳的檔案是 JPEG，只有圖�
 ```mermaid
 flowchart TD
     A[玩家在上傳點選檔<br/>建立存款單／補傳／KYC] --> W{哪一端}
-    W -- Web/H5 --> S{原檔是 JPG、PNG}
+    W -- Web/H5 --> S{原檔是 JPG、PNG、WebP}
     W -- iOS／Android --> AP[App 自行壓縮<br/>輸出 JPEG]
     S -- 否 --> Z[不放進上傳欄位<br/>不顯示訊息]
     S -- 是 --> C{圖片能解碼}
@@ -98,9 +98,9 @@ flowchart TD
 
 | AC-ID | 對應 FR | 驗收條件 |
 |---|---|---|
-| AC-01 | FR-1 | Web/H5 三個上傳點的 `input` 是 `accept=".jpg,.jpeg,.png"` |
-| AC-02 | FR-1、FR-2 | Web/H5 三個上傳點選可解碼的 PNG，輸出檔不大於 `2,097,152` bytes 時，前端放進上傳欄位，輸出檔是 `image/jpeg` |
-| AC-03（負向） | FR-1 | Web/H5 三個上傳點選 WebP、GIF 或 HEIC 檔時，前端不放進上傳欄位，不顯示訊息，上傳欄位維持選檔前的內容 |
+| AC-01 | FR-1 | Web/H5 三個上傳點的 `input` 是 `accept=".jpg,.jpeg,.png,.webp"` |
+| AC-02 | FR-1、FR-2 | Web/H5 三個上傳點選可解碼的 WebP，輸出檔不大於 `2,097,152` bytes 時，前端放進上傳欄位，輸出檔是 `image/jpeg` |
+| AC-03（負向） | FR-1 | Web/H5 三個上傳點選 GIF 或 HEIC 檔時，前端不放進上傳欄位，不顯示訊息，上傳欄位維持選檔前的內容 |
 | AC-04 | FR-2 | Web/H5 選可解碼、長邊大於 2048px 的 PNG，輸出檔不大於 `2,097,152` bytes 時，上傳的輸出檔長邊是 2048px |
 | AC-05 | FR-2 | Web/H5 選可解碼、長邊不大於 2048px 的 PNG，輸出檔不大於 `2,097,152` bytes 時，上傳的輸出檔寬高與原圖相同 |
 | AC-06 | FR-2 | Chrome 與 iOS Safari 上選可解碼的 PNG，輸出檔不大於 `2,097,152` bytes 時，上傳的輸出檔是 `image/jpeg`，副檔名是 `.jpg` |
@@ -135,7 +135,7 @@ flowchart TD
 | ID | 內容 |
 |---|---|
 | ASM-1 | API 前面的 2MB 限制由 Server Team 移除；移除前，接近 2MB 的上傳可能被擋 |
-| ASM-2 | 三支上傳 API 接受 `image/jpeg`。Web/H5 圖片無法解碼或處理失敗時上傳原檔，原檔可能是 `image/png` |
+| ASM-2 | 三支上傳 API 接受 `image/jpeg`。Web/H5 圖片無法解碼或處理失敗時上傳原檔，原檔可能是 `image/png` 或 `image/webp` |
 | ASM-3 | iOS、Android 讀得到 i18n 平台的四個 key |
 | CST-1 | 前端的大小上限是 `2,097,152` bytes |
 | CST-2 | 後端上傳 API、大小上限 10MB 與系統訊息 `100090015` 不改 |

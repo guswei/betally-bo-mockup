@@ -86,8 +86,8 @@
   <div class="rd">
     <b>本需求改什麼（#25701）</b>：玩家前台三個上傳點（建立存款單、建單後的結果頁補傳、KYC）改成「前端先壓縮成 JPEG、壓縮後不得大於 2MB」；超過時的提示改用 i18n。標 <span class="new">NEW</span> 的是改動處，其餘照 DEV 現況（lnplay1，2026-12-08 量測）。<br>
     <b>2MB 的定義</b>：<code>2,097,152</code> bytes（含）。輸出檔大於 <code>2,097,152</code> bytes 時，前端擋下。<br>
-    <b>後端</b>：不改，上傳大小上限維持 10MB；不支援 WebP（選檔不收、也不輸出），後端只會收到 JPEG 或原檔。<br>
-    <b>本 mockup 只畫 Web/H5</b>。iOS、Android：三個上傳點（含 KYC）都要壓縮，壓縮方式由 App 決定，輸出檔一律是 JPEG；輸出檔大於 <code>2,097,152</code> bytes 時，App 用同一組 i18n key 顯示錯誤訊息，畫面由 App 決定，不上傳。App 不做選檔格式檢查。<br>
+    <b>後端</b>：不改，上傳大小上限維持 10MB；前端不輸出 WebP，後端收到的是 JPEG，或無法解碼時的原檔。<br>
+    <b>本 mockup 只畫 Web/H5</b>。iOS、Android：三個上傳點（含 KYC）都要壓縮，壓縮方式由 App 決定，輸出檔一律是 JPEG；輸出檔大於 <code>2,097,152</code> bytes 時，App 用同一組 i18n key 顯示錯誤訊息，畫面由 App 決定，不上傳。App 不做選檔格式檢查；iOS、Android 不支援 WebP。<br>
     <b>上方工具列</b>：<code>Language</code> 切換 i18n 語系。<br><b>既有文字</b>：存款頁的印尼文欄位照 DEV 現況畫，不隨 <code>Language</code> 切換；只有本需求的 i18n 文字會切換。
   </div>
 
@@ -102,19 +102,19 @@
         <label class="upload" id="up-deposit">
           <span style="font-size:34px;color:#999">☁</span>
           <span class="btn-like">Upload Bukti Transfer</span>
-          <input type="file" class="hide" accept=".jpg,.jpeg,.png">
+          <input type="file" class="hide" accept=".jpg,.jpeg,.png,.webp">
         </label>
         <div class="muted" id="hint-deposit"></div>
         <div class="result" id="res-deposit"></div>
       </div>
       <div class="rd" style="max-width:520px;margin-top:0">
-        <b>選檔格式</b>：<code>accept=".jpg,.jpeg,.png"</code>（現況是 <code>.jpg,.png</code>）。<br>
+        <b>選檔格式</b>：<code>accept=".jpg,.jpeg,.png,.webp"</code>（現況是 <code>.jpg,.png</code>）。<br>
         <b>提示</b>：上傳框下方顯示 i18n <code>PAYMENT.UPLOAD_FILE_HINT</code>（新增），<code>{0}</code> 帶入 <code>2MB</code>。<br>
-        <b>格式檢查</b>：原檔不是 JPG、PNG 時，前端不放進上傳欄位，也不顯示訊息。前端依 MIME 判斷；MIME 是空字串時依副檔名判斷。<br>
+        <b>格式檢查</b>：原檔不是 JPG、PNG、WebP 時，前端不放進上傳欄位，也不顯示訊息。前端依 MIME 判斷；MIME 是空字串時依副檔名判斷。<br>
         <b>選檔後</b> Web/H5 前端依序處理：<br>
         1. 圖片無法解碼時，輸出檔是原檔，跳到第 4 步。<br>
         2. 圖片長邊大於 2048px 時，前端等比例縮到長邊 2048px；長邊不大於 2048px 時不縮。縮小後寬高都不小於 1px。縮圖或繪圖丟出例外時，輸出檔是原檔，跳到第 4 步。<br>
-        3. 前端用 <code>canvas.toBlob(cb, 'image/jpeg', 0.8)</code> 輸出 JPEG（原檔是 PNG 也一樣）。沒有輸出 JPEG 時（<code>null</code>、<code>blob.type</code> 不是 <code>image/jpeg</code>、或丟出例外），輸出檔是原檔。<br>
+        3. 前端用 <code>canvas.toBlob(cb, 'image/jpeg', 0.8)</code> 輸出 JPEG（原檔是 PNG、WebP 也一樣）。沒有輸出 JPEG 時（<code>null</code>、<code>blob.type</code> 不是 <code>image/jpeg</code>、或丟出例外），輸出檔是原檔。<br>
         4. 輸出檔大於 <code>2,097,152</code> bytes 時，前端顯示超過大小的對話框，上傳框維持選檔前的內容。<br>
         5. 輸出檔不大於 <code>2,097,152</code> bytes 時，前端放進上傳欄位：可解碼顯示預覽，無法解碼顯示原檔檔名。送出時上傳輸出檔。<br>
         <b>必填</b>：存款兩處選填（不改）；KYC 依後台設定（不改）。<br>
@@ -145,7 +145,7 @@
         <label class="upload" id="up-result">
           <span style="font-size:34px;color:#999">☁</span>
           <span class="btn-like">Upload Bukti Transfer</span>
-          <input type="file" class="hide" accept=".jpg,.jpeg,.png">
+          <input type="file" class="hide" accept=".jpg,.jpeg,.png,.webp">
         </label>
         <div class="muted" id="hint-result"></div>
         <div class="result" id="res-result"></div>
@@ -169,13 +169,13 @@
           <span class="plus">+</span>
           <span class="t1">Upload File</span>
           <span class="t2" id="kycHint"></span> <span class="new" style="position:absolute;top:4px;right:4px">NEW</span>
-          <input type="file" class="hide" accept=".jpg,.jpeg,.png">
+          <input type="file" class="hide" accept=".jpg,.jpeg,.png,.webp">
         </label>
         <div class="result" id="res-kyc"></div>
       </div>
       <div class="rd" style="max-width:520px;margin-top:0">
         <b>提示文字</b>：i18n <code>KYC.UPLOAD_FILE_HINT</code> 只改大小，用 <code>{0}</code> 帶入 <code>2MB</code>（i18n 已有這個 key，現值是 <code>Support JPG, PNG, Maximum 1MB</code>）。<br>
-        <b>選檔格式</b>：<code>accept=".jpg,.jpeg,.png"</code>（現況 accept 是空字串，不限格式）。<br>
+        <b>選檔格式</b>：<code>accept=".jpg,.jpeg,.png,.webp"</code>（現況 accept 是空字串，不限格式）。<br>
         格式檢查、壓縮、2MB 檢查與對話框都與存款相同；對話框用 <code>KYC.UPLOAD_FILE_TOO_LARGE</code>。<br>
         KYC 頁的標題與欄位名稱由後台設定（DEV 上是 <code>test</code>、<code>123</code>），本需求不改動。
       </div>
@@ -299,11 +299,11 @@ function loadImage(file) {
 }
 function toBlob(canvas, type, q) { return new Promise(r => canvas.toBlob(r, type, q)); }
 
-const OK_TYPES = ["image/jpeg", "image/png"];
-const OK_EXT = /\.(jpe?g|png)$/i;
+const OK_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const OK_EXT = /\.(jpe?g|png|webp)$/i;
 const isSupported = (f) => f.type ? OK_TYPES.includes(f.type) : OK_EXT.test(f.name);
 const baseName = (n) => n.replace(/\.[^.]*$/, "");
-const EXT_MIME = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png" };
+const EXT_MIME = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
 // 原檔 MIME 是空字串時，依副檔名補 MIME
 const asOriginal = (f) => f.type ? f : new File([f], f.name, { type: EXT_MIME[f.name.split(".").pop().toLowerCase()] });
 async function encode(c, type) { try { const b = await toBlob(c, type, QUALITY); return b && b.type === type ? b : null; } catch { return null; } }
