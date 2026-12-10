@@ -118,19 +118,19 @@ Web/H5 前端在 `https://i18n.ogp99.xyz/` 的 PC 與 MOBILE 兩個頁籤寫入�
 
 | 語系 | 值 |
 |---|---|
-| EN | The file is too large. The maximum file size is {0}. |
-| ES | El archivo es demasiado grande. El tamaño máximo es {0}. |
-| HI | फ़ाइल बहुत बड़ी है। अधिकतम आकार {0} है। |
-| HK | 檔案過大，大小上限為 {0}。 |
-| ID | Ukuran file terlalu besar. Ukuran maksimal adalah {0}. |
-| JP | ファイルサイズが大きすぎます。最大サイズは {0} です。 |
-| KR | 파일이 너무 큽니다. 최대 크기는 {0}입니다. |
-| PT | O arquivo é muito grande. O tamanho máximo é {0}. |
-| TH | ไฟล์มีขนาดใหญ่เกินไป ขนาดสูงสุดคือ {0} |
-| TL | Masyadong malaki ang file. Ang maximum na laki ay {0}. |
-| VI | Tệp quá lớn. Kích thước tối đa là {0}. |
-| ZH | 文件过大，大小上限为 {0}。 |
-| MY | ဖိုင်အရွယ်အစား ကြီးလွန်းပါသည်။ အများဆုံး {0} ဖြစ်ရပါမည်။ |
+| EN | Upload file size must be less than {0} |
+| ES | El tamaño del archivo debe ser menor que {0} |
+| HI | अपलोड फ़ाइल का आकार {0} से कम होना चाहिए |
+| HK | 上傳檔案大小必須小於 {0} |
+| ID | Ukuran gambar tidak boleh lebih dari {0} |
+| JP | アップロードするファイルのサイズは {0} 未満にしてください |
+| KR | 업로드 파일 크기는 {0} 미만이어야 합니다 |
+| PT | O tamanho do arquivo deve ser menor que {0} |
+| TH | ขนาดไฟล์ที่อัปโหลดต้องน้อยกว่า {0} |
+| TL | Ang laki ng file na i-upload ay dapat mas mababa sa {0} |
+| VI | Kích thước tệp tải lên phải nhỏ hơn {0} |
+| ZH | 上传文件大小必须小于 {0} |
+| MY | အပ်လုဒ်တင်မည့် ဖိုင်အရွယ်အစားသည် {0} ထက် နည်းရပါမည်။ |
 
 `PAYMENT.UPLOAD_FILE_HINT`、`KYC.UPLOAD_FILE_HINT`（兩個 key 的值相同）：
 

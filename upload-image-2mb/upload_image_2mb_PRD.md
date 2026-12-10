@@ -4,7 +4,7 @@
 
 *Mockup*： [玩家前台 Deposit／KYC](https://guswei.github.io/betally-bo-mockup/upload-image-2mb/upload_image_2mb_mockup.html) ；操作示範影片 [upload_image_2mb_demo.mp4](https://guswei.github.io/betally-bo-mockup/upload-image-2mb/upload_image_2mb_demo.mp4)
 
-*相關*：Redmine #25701；本案 Spec `upload_image_2mb_spec.md`
+*相關*：Redmine #25701；客戶 Britx 單 [CRM 810](https://hub.tri-7.com/crm/type/162/details/810/) ；本案 Spec `upload_image_2mb_spec.md`
 
 ## 1. 需求背景
 
@@ -111,8 +111,8 @@ flowchart TD
 | AC-11（負向） | FR-3 | Web/H5 選 MIME 是 `image/jpeg`、無法解碼、`2,097,153` bytes 的檔案時，前端顯示對話框，上傳框維持選檔前的內容 |
 | AC-12 | FR-3 | Web/H5 選 MIME 是 `image/jpeg`、無法解碼、`2,097,152` bytes 的檔案時，前端放進上傳欄位 |
 | AC-13（負向） | FR-3 | Web/H5 建立存款單、建單後補傳、KYC 三處被前端擋下的檔案，送出時請求不含該檔 |
-| AC-14 | FR-4 | Web/H5 語系是 ID、存款兩處的輸出檔大於 `2,097,152` bytes 時，對話框顯示 `Ukuran file terlalu besar. Ukuran maksimal adalah 2MB.` |
-| AC-15 | FR-4 | Web/H5 語系是 EN、KYC 的輸出檔大於 `2,097,152` bytes 時，對話框顯示 `The file is too large. The maximum file size is 2MB.` |
+| AC-14 | FR-4 | Web/H5 語系是 ID、存款兩處的輸出檔大於 `2,097,152` bytes 時，對話框顯示 `Ukuran gambar tidak boleh lebih dari 2MB` |
+| AC-15 | FR-4 | Web/H5 語系是 EN、KYC 的輸出檔大於 `2,097,152` bytes 時，對話框顯示 `Upload file size must be less than 2MB` |
 | AC-16（負向） | FR-4 | Web/H5、iOS、Android 三個上傳點都不得再顯示 `Upload file size must be less than 1MB` |
 | AC-17 | FR-4 | Web/H5 玩家按對話框的 `Ok` 或 `×` 時，對話框關閉 |
 | AC-18 | FR-5 | 語系是 EN 時，Web/H5、iOS、Android 的存款兩處與 KYC 的上傳提示是 `Support JPG, PNG, Maximum 2MB` |
@@ -120,7 +120,7 @@ flowchart TD
 | AC-20 | FR-4、FR-5 | i18n 頁 PC 與 MOBILE 頁籤的四個 key 都有 13 種語系的值，與 Spec 第 7 節相同 |
 | AC-21 | FR-6 | iOS、Android 三個上傳點（含 KYC）選相機拍的照片，輸出檔不大於 `2,097,152` bytes 時，上傳的檔案是 `image/jpeg` |
 | AC-22（負向） | FR-6 | iOS、Android 輸出檔大於 `2,097,152` bytes 時，App 顯示錯誤訊息，不上傳 |
-| AC-23 | FR-4、FR-6 | iOS、Android 語系是 EN、KYC 的輸出檔大於 `2,097,152` bytes 時，錯誤訊息是 `The file is too large. The maximum file size is 2MB.` |
+| AC-23 | FR-4、FR-6 | iOS、Android 語系是 EN、KYC 的輸出檔大於 `2,097,152` bytes 時，錯誤訊息是 `Upload file size must be less than 2MB` |
 | AC-24 | FR-6 | iOS 的 KYC 輸出檔不大於 `2,097,152` bytes 時，App 上傳成功（不再以品質 1.0 的大小判斷） |
 
 ## 8. 非功能需求（NFR）
