@@ -48,20 +48,26 @@
 
 | 欄位 | 型別 | 必填 | 規則 |
 |---|---|---|---|
-| `Username` | 文字 | 是 | 依第 2 節的「比對」找會員 |
+| `Username` | 文字 | 是 | 一個或多個 Username，用半形逗號 `,` 分隔。每個 Username 依第 2 節的「比對」找會員 |
 
-1. 財務輸入 `Username`。
+1. 財務輸入一個或多個 `Username`，用半形逗號分隔（例：`test,test2`）。
 2. 財務按 `Check`。
-3. 前端呼叫預覽 API。
-4. 前端在下方顯示一列預覽表。
+3. 前端用半形逗號切開輸入，每段去掉前後空白，略過空白段。
+4. 前端呼叫預覽 API，帶切好的 Username 清單。
+5. 前端在下方顯示預覽表，一個 Username 一列，順序與輸入相同。
 
-- 財務按 `Check` 時，`Username` 空白或只有空白，前端不呼叫預覽 API。
-- 財務按 `Check` 時，`Username` 空白或只有空白，欄位下方顯示 `Enter a username.`。
+- 輸入框的 placeholder 是 `Enter usernames, separated by commas`。
+- 財務按 `Check` 時，切開後沒有任何 Username，前端不呼叫預覽 API。
+- 財務按 `Check` 時，切開後沒有任何 Username，欄位下方顯示 `Enter a username.`。
+- 財務按 `Check` 時，切開後的筆數超過筆數上限，前端不呼叫預覽 API。
+- 財務按 `Check` 時，切開後的筆數超過筆數上限，欄位下方顯示 `Enter no more than {筆數上限} usernames.`。
+- 筆數上限與第 4.2 節的 CSV 筆數上限相同。
+- 同一個 Username 輸入多次時，照第 4.3 節判斷，第二次起是 `DUPLICATED`。
 - 財務改了 `Username` 時，前端清空預覽表，`Submit` 變成不能按。
 - 財務改了 `Username` 時，前端丟棄還沒回來的預覽結果。
 - 財務連按多次 `Check` 時，前端只顯示最後一次 `Check` 的回應，丟棄較早的回應。
-- 這一列是有效列時，`Submit` 可以按。
-- 這一列是失敗列時，`Submit` 不能按。
+- 至少有一列有效列時，`Submit` 可以按。
+- 全部是失敗列時，`Submit` 不能按。
 
 ### 4.2 `Batch` 頁籤
 
@@ -201,12 +207,12 @@ API 路徑由後端命名。兩支 API 都用 `POST`。
 | 欄位 | 型別 | 必填 | 規則 |
 |---|---|---|---|
 | `paymentLevelId` | 整數 | 是 | 目標 Level 的 id |
-| `username` | 字串 | `Single` 時必填 | 去掉前後空白後要有內容 |
+| `usernames` | 字串陣列 | `Single` 時必填 | 前端切好的 Username 清單，以多個同名欄位傳送。至少 1 筆，筆數上限與 CSV 筆數上限相同 |
 | `file` | 檔案 | `Batch` 時必填 | 檔案內容由第 6 節順序 4 檢查 |
 
-- `username` 與 `file` 只能帶其中一個。
-- `username` 與 `file` 都帶或都沒帶時，後端回 `400 REQUEST_INVALID`。
-- `username` 去掉前後空白後沒有內容時，後端回 `400 REQUEST_INVALID`。
+- `usernames` 與 `file` 只能帶其中一個。
+- `usernames` 與 `file` 都帶或都沒帶時，後端回 `400 REQUEST_INVALID`。
+- 下列情況，後端回 `400 REQUEST_INVALID`：`usernames` 超過筆數上限、有元素去掉前後空白後沒有內容。
 - 預覽 API 不改動任何資料。
 
 成功回應 `200`：
@@ -262,7 +268,7 @@ API 路徑由後端命名。兩支 API 都用 `POST`。
 | 順序 | 情況 | 後端回應 |
 |---|---|---|
 | 1 | 登入者沒有 `3.4 › Edit` | `403 FORBIDDEN` |
-| 2 | 請求不符合第 5.1、5.2 節的任何欄位規則（含 `username` 與 `file` 互斥、空白元素；不含檔案內容） | `400 REQUEST_INVALID` |
+| 2 | 請求不符合第 5.1、5.2 節的任何欄位規則（含 `usernames` 與 `file` 互斥、空白元素；不含檔案內容） | `400 REQUEST_INVALID` |
 | 3 | `paymentLevelId` 不是可見的 Level（含不存在、已刪除、在可見範圍外） | `403 FORBIDDEN` |
 | 4 | 預覽 API 的檔案符合第 4.2 節的整檔不收情況 | 照第 4.2 節 |
 | 5 | 以上都不成立 | 預覽 API 照第 4.3 節處理；匯入 API 照第 4.4 節處理 |
@@ -277,7 +283,7 @@ API 路徑由後端命名。兩支 API 都用 `POST`。
 |---|---|---|
 | 入口 | `3.4` 每列加 `Import`，依 `3.4 › Edit` 顯示 | 無 |
 | 範本 | `Download Example` 下載範本 | 提供範本檔 |
-| 預覽 | 兩個頁籤送出 Username 或 CSV，顯示預覽表與三個數字。`Batch` 有 `Export CSV`。選檔先擋非 `.csv` | 預覽 API：第 4.2、4.3、5.1、6 節 |
+| 預覽 | `Single` 用半形逗號切開輸入後送出 Username 清單，`Batch` 送出 CSV，顯示預覽表與三個數字。`Batch` 有 `Export CSV`。選檔先擋非 `.csv` | 預覽 API：第 4.2、4.3、5.1、6 節 |
 | 送出 | 確認框、結果訊息、重新查詢列表 | 匯入 API：第 4.4、4.5、5.2、6 節 |
 | 錯誤顯示 | 依錯誤碼顯示第 5.3 節的文字 | 回第 5.3 節的錯誤碼 |
 | 權限 | 依 `3.4 › Edit` 顯示 `Import` | 兩支 API 照第 6 節檢查 |

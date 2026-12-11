@@ -118,11 +118,11 @@
 
       <div id="paneSingle">
         <div class="row">
-          <div style="flex:1;max-width:360px"><input type="text" id="sUser" placeholder="Username"></div>
+          <div style="flex:1;max-width:360px"><input type="text" id="sUser" placeholder="Enter usernames, separated by commas"></div>
           <button class="btn p s" id="sCheck">Check</button>
         </div>
         <div class="ferr" id="sErr">Enter a username.</div>
-        <div class="rd-note"><b>Single</b><span class="pill-new">NEW</span>：<code>Username</code> 必填。比對方式：去掉前後空白後完全比對，不分大小寫。按 <code>Check</code> 時空白或只有空白，前端不呼叫預覽 API，顯示 <code>Enter a username.</code>。連按多次 <code>Check</code> 時，前端只顯示最後一次 <code>Check</code> 的回應（mockup 是同步回應，看不出這條，正式版要做）。改了 <code>Username</code> 時，前端丟棄還沒回來的回應。按 <code>Check</code> 呼叫預覽 API，下方出一列預覽表。改了 <code>Username</code> 時，前端清空預覽表，<code>Submit</code> 不能按。開啟對話框時停在 <code>Single</code>；切換頁籤時清空預覽表。</div>
+        <div class="rd-note"><b>Single</b><span class="pill-new">NEW</span>：<code>Username</code> 必填，可以輸入一個或多個，用半形逗號 <code>,</code> 分隔（例：<code>test,test2</code>）。前端按 <code>Check</code> 時切開，每段去掉前後空白、略過空白段，送 <code>usernames</code> 清單給預覽 API；預覽表一個 Username 一列。筆數上限同 CSV（mockup 示意 5 筆），超過時前端不呼叫 API，顯示 <code>Enter no more than {筆數上限} usernames.</code>。同一個 Username 輸入多次時，第二次起是 <code>DUPLICATED</code>。比對方式：去掉前後空白後完全比對，不分大小寫。按 <code>Check</code> 時切開後沒有任何 Username，前端不呼叫預覽 API，顯示 <code>Enter a username.</code>。連按多次 <code>Check</code> 時，前端只顯示最後一次 <code>Check</code> 的回應（mockup 是同步回應，看不出這條，正式版要做）。改了 <code>Username</code> 時，前端丟棄還沒回來的回應。按 <code>Check</code> 呼叫預覽 API，下方出預覽表。改了 <code>Username</code> 時，前端清空預覽表，<code>Submit</code> 不能按。開啟對話框時停在 <code>Single</code>；切換頁籤時清空預覽表。</div>
       </div>
 
       <div id="paneBatch" style="display:none">
@@ -286,9 +286,11 @@ document.addEventListener('click',e=>{
 });
 $('permSw').onchange=()=>{renderList();if(!$('permSw').checked){gen++;pending=null;($('cfMask').classList.remove('on'),$('impMask').inert=false);$('impMask').classList.remove('on')}};
 $('noteSw').onchange=()=>document.body.classList.toggle('hide-notes',!$('noteSw').checked);
-$('sCheck').onclick=()=>{const u=$('sUser').value;fromBatch=false;
-  if(!u.trim()){$('sErr').classList.add('on');showPreview(null);return}
-  $('sErr').classList.remove('on');showPreview(judge([u]));};
+$('sCheck').onclick=()=>{fromBatch=false;
+  const list=$('sUser').value.split(',').map(x=>x.trim()).filter(x=>x!==''); // 半形逗號切開，略過空白段
+  if(!list.length){$('sErr').textContent='Enter a username.';$('sErr').classList.add('on');showPreview(null);return}
+  if(list.length>LIMIT){$('sErr').textContent=`Enter no more than ${LIMIT} usernames.`;$('sErr').classList.add('on');showPreview(null);return}
+  $('sErr').classList.remove('on');showPreview(judge(list));};
 $('dlEx').onclick=()=>dl('payment_level_import_example.csv','Username\n');
 $('fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
   const g=++gen;$('bErr').classList.remove('on');showPreview(null);$('fName').textContent=f.name;

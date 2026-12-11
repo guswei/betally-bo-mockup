@@ -3,8 +3,8 @@ flowchart TD
     B -- 否 --> X[前端不顯示 Import<br/>直接呼叫 API 回 403]
     B -- 是 --> C[某一列按 Import<br/>開在 Single 頁籤]
     C --> D{Single 或 Batch}
-    D -- Single --> E{Username 有內容}
-    E -- 否 --> Y1[顯示 Enter a username.<br/>不呼叫 API]
+    D -- Single --> E{逗號切開後有 Username<br/>且不超過上限}
+    E -- 否 --> Y1[顯示 Enter a username.<br/>或 Enter no more than ... usernames.<br/>不呼叫 API]
     E -- 是 --> P[呼叫預覽 API]
     D -- Batch --> G0{副檔名是 .csv}
     G0 -- 否 --> Y0[前端顯示 Upload a .csv file.<br/>不呼叫 API]

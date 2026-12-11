@@ -21,7 +21,7 @@ N/A —— 本案新增操作入口，沒有上線前可比較的量測資料。
 | # | 變更 (FR) | 說明 |
 |---|---|---|
 | FR-1 | `3.4` 每列加 `Import` | 圖示按鈕加浮動字。有 `3.4 › Edit` 權限才顯示，開啟 `Import Players` 對話框，預設在 `Single` 頁籤 |
-| FR-2 | 單筆匯入 | `Single` 頁籤輸入 `Username`，按 `Check` 出一列預覽 |
+| FR-2 | 輸入匯入 | `Single` 頁籤輸入一個或多個 `Username`（半形逗號分隔），按 `Check` 出預覽表，一個 Username 一列 |
 | FR-3 | 批次匯入 | `Batch` 頁籤下載範本、上傳 `.csv`、出預覽表、可匯出預覽表 |
 | FR-4 | 預覽與失敗原因 | 預覽表欄位 `Username`、`Current Level`、`Fail`。`Fail` 依序判斷 `DOES_NOT_EXIST`、`MULTIPLE_MATCHES`、`DUPLICATED`、`ALREADY_IN_LEVEL`。Username 去掉前後空白後完全比對、不分大小寫。會員帳號狀態不影響判斷 |
 | FR-5 | 送出 | 確認框後只送有效列。後端以處理當下的資料重新判斷。每個會員的 Level、兩邊 `Player Count`、異動紀錄同時生效 |
@@ -45,7 +45,7 @@ Mockup：[Agent BO 3.4 Import Players](https://guswei.github.io/betally-bo-mocku
 
 | 欄位 | 型別/精度 | 必填 | 說明 / enum / 邊界 |
 |---|---|---|---|
-| `Single` › `Username` | 文字 | 是 | 去掉前後空白後完全比對、不分大小寫。按 `Check` 時空白，前端不呼叫預覽 API，顯示 `Enter a username.`。改了內容時前端清空預覽表。連按多次 `Check` 時只顯示最後一次的回應 |
+| `Single` › `Username` | 文字 | 是 | 一個或多個 Username，用半形逗號分隔；placeholder `Enter usernames, separated by commas`。前端切開、每段去掉前後空白、略過空白段。每個 Username 完全比對、不分大小寫。按 `Check` 時沒有任何 Username，前端不呼叫預覽 API，顯示 `Enter a username.`。超過筆數上限時，前端不呼叫預覽 API，顯示 `Enter no more than {筆數上限} usernames.`。改了內容時前端清空預覽表。連按多次 `Check` 時只顯示最後一次的回應 |
 | `Batch` › 上傳檔案 | `.csv`，UTF-8 | 是 | 副檔名不分大小寫。單獨的 `CR`（雙引號內或外）與欄位內換行都算格式錯誤。第一列解析出第一欄、去掉前後空白後是 `Username`（大小寫要相同），每列 1 欄，一列一個 Username。空白列略過。筆數上限與 `3.10 Batch Add` 相同。前端＋後端都要擋非 `.csv`。選新檔時前端先清空預覽表 |
 | 預覽表 `Username` | 文字 | 唯讀 | 去掉前後空白後的值 |
 | 預覽表 `Current Level` | 文字 | 唯讀 | 會員目前的 Payment Level 名稱。`DOES_NOT_EXIST`、`MULTIPLE_MATCHES` 時顯示 `-` |
@@ -89,8 +89,8 @@ flowchart TD
     B -- 否 --> X[前端不顯示 Import<br/>直接呼叫 API 回 403]
     B -- 是 --> C[某一列按 Import<br/>開在 Single 頁籤]
     C --> D{Single 或 Batch}
-    D -- Single --> E{Username 有內容}
-    E -- 否 --> Y1[顯示 Enter a username.<br/>不呼叫 API]
+    D -- Single --> E{逗號切開後有 Username<br/>且不超過上限}
+    E -- 否 --> Y1[顯示 Enter a username.<br/>或 Enter no more than ... usernames.<br/>不呼叫 API]
     E -- 是 --> P[呼叫預覽 API]
     D -- Batch --> G0{副檔名是 .csv}
     G0 -- 否 --> Y0[前端顯示 Upload a .csv file.<br/>不呼叫 API]
@@ -137,10 +137,14 @@ flowchart TD
 |---|---|---|
 | AC-01 | FR-1 | 登入者有 `3.4 › Edit` 時，`3.4` 每一列的 `Actions` 欄有 `Import`，`Reset Level` 那一列也有 |
 | AC-57 | FR-1 | `Import` 是 Material icon `group_add` 圖示按鈕；滑鼠移上去時，圖示下方顯示浮動字 `Import`，樣式與 `Edit` 圖示的浮動字相同 |
+| AC-58 | FR-2 | 在 `Single` 輸入 `qa001, qa003,,qa005`，按 `Check`，預覽表出 3 列，順序是 `qa001`、`qa003`、`qa005`，空白段略過 |
+| AC-59 | FR-2、FR-4 | 在 `Single` 輸入 `qa001,QA001`（同一個可見會員），按 `Check`，第二列 `Fail` 是 `DUPLICATED` |
+| AC-60（負向） | FR-2 | 在 `Single` 輸入的 Username 切開後比筆數上限多 1 筆，按 `Check` 時，前端不得呼叫預覽 API，欄位顯示 `Enter no more than {筆數上限} usernames.` |
+| AC-61 | FR-2、FR-5 | 在 `Single` 輸入 2 個有效、1 個查不到的 Username，按 `Check` 後 `Submit` 可以按；送出後 2 個會員移到目標 Level，前端顯示 `Moved: 2. Failed: 0.` |
 | AC-02 | FR-1 | 按某一列的 `Import`，開啟 `Import Players` 對話框，標題是 `Import Players — {這一列的 Level 名稱}`，停在 `Single` 頁籤 |
 | AC-03（負向） | FR-1、FR-7 | 登入者沒有 `3.4 › Edit` 時，`3.4` 列表不得顯示 `Import` |
-| AC-04 | FR-2、FR-4 | 在 `Single` 輸入可見、只比對到一個會員、目前在別的 Level 的 Username，按 `Check`，預覽表出一列，`Current Level` 是會員目前的 Level，`Fail` 空白，`Submit` 可以按 |
-| AC-05（負向） | FR-2 | `Single` 的 `Username` 空白或只有空白、財務按 `Check` 時，前端不得呼叫預覽 API，欄位顯示 `Enter a username.` |
+| AC-04 | FR-2、FR-4 | 在 `Single` 輸入一個可見、只比對到一個會員、目前在別的 Level 的 Username，按 `Check`，預覽表出一列，`Current Level` 是會員目前的 Level，`Fail` 空白，`Submit` 可以按 |
+| AC-05（負向） | FR-2 | `Single` 的輸入用半形逗號切開後沒有任何 Username（例：空白、只有空白、`, ,`）、財務按 `Check` 時，前端不得呼叫預覽 API，欄位顯示 `Enter a username.` |
 | AC-06（負向） | FR-2 | `Single` 按 `Check` 後改了 `Username`，預覽表清空，`Submit` 不能按 |
 | AC-07 | FR-4 | 可見範圍只有一個會員 `qa001`、目前在別的 Level 時，輸入前後各有一個空白的 `QA001` 按 `Check`，預覽表比對到 `qa001` |
 | AC-08 | FR-3 | 按 `Download Example`，下載 `payment_level_import_example.csv`，內容只有標題列 `Username` |
@@ -181,7 +185,7 @@ flowchart TD
 | AC-43 | FR-5 | 會員原本在 Level A。兩個請求同時把這個會員分別移到 Level B、Level C，兩個交易都成功時，會員最後在後處理的那個 Level。兩個請求各寫一筆紀錄。A、B、C 的 `Player Count` 與會員最後所在位置相符 |
 | AC-44（負向） | FR-3 | 上傳 `.csv`、第一列是 `Username`、第二列是 `"qa001`（雙引號沒有成對）的檔案時，後端回 `400 FILE_FORMAT_INVALID`，不出預覽表 |
 | AC-45（負向） | FR-3 | 有 `3.4 › Edit` 的使用者直接呼叫預覽 API、帶可見的 Level、副檔名不是 `.csv` 的檔案時，後端回 `400 FILE_TYPE_INVALID` |
-| AC-46（負向） | FR-2、FR-3 | 有 `3.4 › Edit` 的使用者直接呼叫預覽 API、帶可見的 Level、同時帶 `username` 與 `file` 時，後端回 `400 REQUEST_INVALID` |
+| AC-46（負向） | FR-2、FR-3 | 有 `3.4 › Edit` 的使用者直接呼叫預覽 API、帶可見的 Level、同時帶 `usernames` 與 `file` 時，後端回 `400 REQUEST_INVALID` |
 | AC-47（負向） | FR-3 | `Batch` 已有預覽表時，選新檔案的當下，預覽表清空、`Submit` 不能按；前一個檔案的預覽結果之後回來也不得顯示 |
 | AC-48 | FR-3 | 上傳副檔名是 `.CSV`（大寫）、其餘符合規則的檔案時，出現預覽表 |
 | AC-49（負向） | FR-5、FR-7 | 預覽後、送出前，目標 Level 被刪除時，按 `Confirm` 後後端回 `403 FORBIDDEN`，前端在對話框顯示 `You cannot import players to this payment level.`，不改動會員 |
