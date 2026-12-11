@@ -27,7 +27,9 @@
 
 ## 3. 入口
 
-- `3.4` 列表每一列的 `Actions` 欄，在現有圖示之後加文字按鈕 `Import`。
+- `3.4` 列表每一列的 `Actions` 欄，在現有圖示之後加圖示按鈕 `Import`。
+- `Import` 的圖示是 Material icon `group_add`，顏色與大小同現有圖示。
+- 滑鼠移到 `Import` 圖示上時，圖示下方顯示浮動字 `Import`，樣式同現有圖示的浮動字（`Edit`、`Player List`、`Reset`）。
 - `Reset Level` 那一列也有 `Import`。
 - 登入者有 `3.4 › Edit` 權限時，前端顯示 `Import`。
 - 登入者沒有 `3.4 › Edit` 權限時，前端不顯示 `Import`。

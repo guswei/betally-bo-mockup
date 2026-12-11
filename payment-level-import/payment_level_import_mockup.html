@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Payment Level — Import Players</title>
@@ -27,8 +28,10 @@
   th{background:var(--head);color:var(--head-t);font-weight:600;font-size:12.5px;padding:9px 10px;text-align:left;white-space:nowrap}
   td{padding:9px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle;white-space:nowrap}
   .num{text-align:right;font-variant-numeric:tabular-nums}
-  .icon-btn{border:0;background:none;cursor:pointer;padding:2px 5px;font-size:16px;line-height:1;color:var(--green)}
-  .icon-btn.imp{color:#fff;background:var(--green);border-radius:4px;font-size:12px;padding:3px 8px;font-weight:600}
+  .icon-btn{position:relative;border:0;background:none;cursor:pointer;padding:4px;line-height:1;color:#439900;border-radius:50%}
+  .icon-btn:hover{background:rgba(67,153,0,.1)}
+  .icon-btn .material-icons{font-size:24px;vertical-align:middle}
+  .icon-btn[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#616161;color:#fff;font:12px/1.4 Roboto,sans-serif;padding:4px 8px;border-radius:4px;white-space:nowrap;z-index:20;pointer-events:none}
   .btn{border:1px solid #c9ced4;background:#fff;border-radius:5px;padding:7px 22px;font-size:13px;cursor:pointer;letter-spacing:.5px}
   .btn.p{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
   .btn.p:disabled{background:#b9c1b6;border-color:#b9c1b6;cursor:not-allowed}
@@ -101,7 +104,7 @@
         <tbody id="lvBody"></tbody>
       </table>
       <div class="pg"><button class="btn s" id="colSet" style="margin-right:auto">⚙ Columns Settings</button><span>Items per page 10</span><span id="pgTxt"></span></div>
-      <div class="rd-note"><b>DEMO</b>：列表的 Level、門檻、<code>Player Count</code> 與分頁是示意資料。<code>Columns Settings</code> 是現況按鈕（現況：<code>Created By</code>、<code>Created Date</code>、<code>Updated By</code>、<code>Updated Time</code> 在裡面，預設不顯示），本需求不改，mockup 不呈現它的選單。<code>Edit</code>、<code>Players</code>、<code>Reset</code> 是現況按鈕，本需求不改，mockup 不呈現點擊後的頁面（現況：<code>Edit</code> 開 <code>3.4 Payment Level - Edit</code>；<code>Players</code> 跳到 <code>2.1 Player List</code> 並帶這個 Level；<code>Reset Level</code> 那一列沒有 <code>Reset</code>）。<br><b>Import 按鈕</b><span class="pill-new">NEW</span>：文字按鈕，放在 <code>Actions</code> 欄現有圖示之後，每一列都有，<code>Reset Level</code> 也有。送出後前端重新查詢列表。每移動一個會員，目標 Level 的 <code>Player Count</code> 加 1，原 Level 的 <code>Player Count</code> 減 1。</div>
+      <div class="rd-note"><b>DEMO</b>：列表的 Level、門檻、<code>Player Count</code> 與分頁是示意資料。<code>Columns Settings</code> 是現況按鈕（現況：<code>Created By</code>、<code>Created Date</code>、<code>Updated By</code>、<code>Updated Time</code> 在裡面，預設不顯示），本需求不改，mockup 不呈現它的選單。<code>Edit</code>、<code>Player List</code>、<code>Reset</code> 是現況圖示按鈕，本需求不改，mockup 不呈現點擊後的頁面（現況：<code>Edit</code> 開 <code>3.4 Payment Level - Edit</code>；<code>Player List</code> 跳到 <code>2.1 Player List</code> 並帶這個 Level；<code>Reset Level</code> 那一列沒有 <code>Reset</code>）。<br><b>Import 按鈕</b><span class="pill-new">NEW</span>：圖示按鈕，Material icon <code>group_add</code>，顏色與大小同現有圖示。滑鼠移上去時，圖示下方顯示浮動字 <code>Import</code>，樣式同現有圖示的浮動字（<code>Edit</code>、<code>Player List</code>、<code>Reset</code>）。放在 <code>Actions</code> 欄現有圖示之後，每一列都有，<code>Reset Level</code> 也有。送出後前端重新查詢列表。每移動一個會員，目標 Level 的 <code>Player Count</code> 加 1，原 Level 的 <code>Player Count</code> 減 1。</div>
     </div>
   </main>
 </div>
@@ -209,7 +212,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function count(id){return basePC[id]+[...players.values()].filter(v=>v===id).length}
 function renderList(){
   const can=$('permSw').checked;
-  $('lvBody').innerHTML=levels.map(l=>`<tr><td><button class="icon-btn" title="Edit">✎</button><button class="icon-btn" title="Players">👥</button>${l.name!=='Reset Level'?'<button class="icon-btn" title="Reset">↻</button>':''}${can?`<button class="icon-btn imp" data-imp="${l.id}" title="Import">Import</button><span class="pill-new">NEW</span>`:''}</td><td>${l.priority}</td><td>${l.name}</td><td>${l.freeze}</td><td class="num">${fmt(l.single)}</td><td class="num">${fmt(l.tDep)}</td><td class="num">${fmt(l.tDepC)}</td><td class="num">${fmt(l.tWd)}</td><td class="num">${fmt(l.tWdC)}</td><td class="num" data-pc="${l.id}">${fmt(count(l.id))}</td></tr>`).join('');
+  $('lvBody').innerHTML=levels.map(l=>`<tr><td><button class="icon-btn" data-tip="Edit"><span class="material-icons">edit</span></button><button class="icon-btn" data-tip="Player List"><span class="material-icons">groups</span></button>${l.name!=='Reset Level'?'<button class="icon-btn" data-tip="Reset"><span class="material-icons">restart_alt</span></button>':''}${can?`<button class="icon-btn imp" data-imp="${l.id}" data-tip="Import" aria-label="Import"><span class="material-icons">group_add</span></button><span class="pill-new">NEW</span>`:''}</td><td>${l.priority}</td><td>${l.name}</td><td>${l.freeze}</td><td class="num">${fmt(l.single)}</td><td class="num">${fmt(l.tDep)}</td><td class="num">${fmt(l.tDepC)}</td><td class="num">${fmt(l.tWd)}</td><td class="num">${fmt(l.tWdC)}</td><td class="num" data-pc="${l.id}">${fmt(count(l.id))}</td></tr>`).join('');
   $('pgTxt').textContent=`1 - ${levels.length} of ${levels.length}`;
 }
 function lvName(id){const l=levels.find(x=>x.id===id);return l?l.name:'-'}

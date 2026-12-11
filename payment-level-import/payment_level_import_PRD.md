@@ -20,7 +20,7 @@ N/A —— 本案新增操作入口，沒有上線前可比較的量測資料。
 
 | # | 變更 (FR) | 說明 |
 |---|---|---|
-| FR-1 | `3.4` 每列加 `Import` | 有 `3.4 › Edit` 權限才顯示，開啟 `Import Players` 對話框，預設在 `Single` 頁籤 |
+| FR-1 | `3.4` 每列加 `Import` | 圖示按鈕加浮動字。有 `3.4 › Edit` 權限才顯示，開啟 `Import Players` 對話框，預設在 `Single` 頁籤 |
 | FR-2 | 單筆匯入 | `Single` 頁籤輸入 `Username`，按 `Check` 出一列預覽 |
 | FR-3 | 批次匯入 | `Batch` 頁籤下載範本、上傳 `.csv`、出預覽表、可匯出預覽表 |
 | FR-4 | 預覽與失敗原因 | 預覽表欄位 `Username`、`Current Level`、`Fail`。`Fail` 依序判斷 `DOES_NOT_EXIST`、`MULTIPLE_MATCHES`、`DUPLICATED`、`ALREADY_IN_LEVEL`。Username 去掉前後空白後完全比對、不分大小寫。會員帳號狀態不影響判斷 |
@@ -35,7 +35,7 @@ N/A —— 本案新增操作入口，沒有上線前可比較的量測資料。
 
 Mockup：[Agent BO 3.4 Import Players](https://guswei.github.io/betally-bo-mockup/payment-level-import/payment_level_import_mockup.html)。只有標 `NEW` 的地方是本案改動。重點：
 
-- `3.4` 列表：`Actions` 欄在現有圖示之後加文字按鈕 `Import`，每一列都有，`Reset Level` 也有。
+- `3.4` 列表：`Actions` 欄在現有圖示之後加圖示按鈕 `Import`（Material icon `group_add`），每一列都有，`Reset Level` 也有。滑鼠移上去時顯示浮動字 `Import`，樣式同現有圖示的浮動字（`Edit`、`Player List`、`Reset`）。
 - `Import Players` 對話框：標題 `Import Players — {Level Name}`。兩個頁籤 `Single`、`Batch`，開啟時在 `Single`。
 - 預覽表上方顯示 `Total`、`Valid`、`Failed` 三個數字。`Export CSV` 只在 `Batch` 頁籤。
 - 確認框：`Move players to {Level Name}? Players: {Valid}`。
@@ -136,6 +136,7 @@ flowchart TD
 | AC-ID | 對應 FR | 驗收條件 |
 |---|---|---|
 | AC-01 | FR-1 | 登入者有 `3.4 › Edit` 時，`3.4` 每一列的 `Actions` 欄有 `Import`，`Reset Level` 那一列也有 |
+| AC-57 | FR-1 | `Import` 是 Material icon `group_add` 圖示按鈕；滑鼠移上去時，圖示下方顯示浮動字 `Import`，樣式與 `Edit` 圖示的浮動字相同 |
 | AC-02 | FR-1 | 按某一列的 `Import`，開啟 `Import Players` 對話框，標題是 `Import Players — {這一列的 Level 名稱}`，停在 `Single` 頁籤 |
 | AC-03（負向） | FR-1、FR-7 | 登入者沒有 `3.4 › Edit` 時，`3.4` 列表不得顯示 `Import` |
 | AC-04 | FR-2、FR-4 | 在 `Single` 輸入可見、只比對到一個會員、目前在別的 Level 的 Username，按 `Check`，預覽表出一列，`Current Level` 是會員目前的 Level，`Fail` 空白，`Submit` 可以按 |
