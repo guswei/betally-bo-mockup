@@ -104,6 +104,15 @@
         <tbody id="lvBody"></tbody>
       </table>
       <div class="pg"><button class="btn s" id="colSet" style="margin-right:auto">⚙ Columns Settings</button><span>Items per page 10</span><span id="pgTxt"></span></div>
+      <div class="rd-note"><b>DEMO 測試用戶</b>（只存在 mockup，正式環境沒有）：目前不在目標 Level 的用戶，就是有效匯入。匯入後會留在新 Level，重新整理頁面回到下表狀態。Single 與 CSV 示意上限都是 5 筆。
+        <table style="margin-top:6px;width:auto"><thead><tr><th>Username</th><th>目前所在 Level</th><th>用途</th></tr></thead><tbody>
+          <tr><td><code>qa001</code>、<code>qa002</code>、<code>vip888</code></td><td>Reset Level</td><td>有效匯入（目標不是 Reset Level 時）</td></tr>
+          <tr><td><code>qa003</code>、<code>qa004</code>、<code>vip999</code></td><td>LEVEL 2</td><td>有效匯入（目標不是 LEVEL 2 時）</td></tr>
+          <tr><td><code>qa005</code></td><td>VIP Fast</td><td>有效匯入（目標不是 VIP Fast 時）</td></tr>
+          <tr><td><code>twin01</code></td><td>-</td><td><code>MULTIPLE_MATCHES</code>（示範兩個同名會員）</td></tr>
+          <tr><td>其他名字（例：<code>test</code>）</td><td>-</td><td><code>DOES_NOT_EXIST</code></td></tr>
+        </tbody></table>
+        例：在 VIP Fast 按 Import，Single 輸入 <code>qa001,qa003,vip999</code>，三個都是有效列；再加 <code>qa005</code> 會是 <code>ALREADY_IN_LEVEL</code>，同一人輸入兩次第二次是 <code>DUPLICATED</code>。</div>
       <div class="rd-note"><b>DEMO</b>：列表的 Level、門檻、<code>Player Count</code> 與分頁是示意資料。<code>Columns Settings</code> 是現況按鈕（現況：<code>Created By</code>、<code>Created Date</code>、<code>Updated By</code>、<code>Updated Time</code> 在裡面，預設不顯示），本需求不改，mockup 不呈現它的選單。<code>Edit</code>、<code>Player List</code>、<code>Reset</code> 是現況圖示按鈕，本需求不改，mockup 不呈現點擊後的頁面（現況：<code>Edit</code> 開 <code>3.4 Payment Level - Edit</code>；<code>Player List</code> 跳到 <code>2.1 Player List</code> 並帶這個 Level；<code>Reset Level</code> 那一列沒有 <code>Reset</code>）。<br><b>Import 按鈕</b><span class="pill-new">NEW</span>：圖示按鈕，Material icon <code>group_add</code>，顏色與大小同現有圖示。滑鼠移上去時，圖示下方顯示浮動字 <code>Import</code>，樣式同現有圖示的浮動字（<code>Edit</code>、<code>Player List</code>、<code>Reset</code>）。放在 <code>Actions</code> 欄現有圖示之後，每一列都有，<code>Reset Level</code> 也有。送出後前端重新查詢列表。每移動一個會員，目標 Level 的 <code>Player Count</code> 加 1，原 Level 的 <code>Player Count</code> 減 1。</div>
     </div>
   </main>
