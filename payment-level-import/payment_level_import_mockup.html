@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment Level — Import Players</title>
+<style>
+  :root{--green:#2f9e0f;--green-d:#257d0c;--head:#c9e7c9;--head-t:#1f6b1f;--side:#1f2530;--line:#e3e6ea;--mute:#7a828c;--red:#d93025;--bg:#eff0f1;--note:#fff8dc;--note-b:#e6c200}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;color:#222;background:var(--bg)}
+  .app{display:flex;min-height:100vh}
+  .side{width:230px;background:var(--side);color:#cfd5dd;flex:none;padding:16px 0}
+  .side .logo{font-weight:800;color:#8fd14f;padding:0 20px 18px;font-size:18px;letter-spacing:.5px}
+  .side div.item{padding:11px 20px;font-size:13px}
+  .side div.sub{padding:10px 26px;font-size:13px;color:#aab2bd}
+  .side div.sub.on{background:var(--green);color:#fff;border-radius:6px;margin:0 8px;padding-left:18px}
+  .main{flex:1;padding:18px 22px;min-width:0}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px;flex-wrap:wrap}
+  h1{font-size:20px;margin:0;font-weight:600}
+  .sws{display:flex;gap:8px}
+  .sw{display:flex;align-items:center;gap:8px;font-size:13px;color:#444;background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 10px;white-space:nowrap}
+  .card{background:#fff;border-radius:8px;padding:16px;margin-bottom:14px}
+  .tabs{display:flex;gap:4px;background:#e1ecdc;border-radius:6px 6px 0 0;padding:6px 20px 0}
+  .tabs span{padding:9px 14px;font-size:13px;font-weight:600;letter-spacing:.5px;color:#9aa39a;border-radius:6px 6px 0 0;cursor:default}
+  .tabs span.on{background:#fff;color:var(--green)}
+  table{border-collapse:collapse;width:100%}
+  th{background:var(--head);color:var(--head-t);font-weight:600;font-size:12.5px;padding:9px 10px;text-align:left;white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle;white-space:nowrap}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .icon-btn{border:0;background:none;cursor:pointer;padding:2px 5px;font-size:16px;line-height:1;color:var(--green)}
+  .icon-btn.imp{color:#fff;background:var(--green);border-radius:4px;font-size:12px;padding:3px 8px;font-weight:600}
+  .btn{border:1px solid #c9ced4;background:#fff;border-radius:5px;padding:7px 22px;font-size:13px;cursor:pointer;letter-spacing:.5px}
+  .btn.p{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+  .btn.p:disabled{background:#b9c1b6;border-color:#b9c1b6;cursor:not-allowed}
+  .btn.s{padding:5px 12px}
+  input[type=text]{border:1px solid #c9ced4;border-radius:5px;padding:7px 9px;font-size:13px;width:100%;font-family:inherit}
+  .mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:36px 16px;overflow:auto;z-index:20}
+  .mask.on{display:flex}
+  .dlg{background:#fff;border-radius:6px;width:760px;max-width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+  .dlg.sm{width:440px}
+  .dlg h3{margin:0;background:var(--head);color:var(--green-d);font-size:16px;padding:11px 18px;border-radius:6px 6px 0 0}
+  .dlg .body{padding:14px 18px 6px}
+  .dtabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .dtabs button{border:0;background:none;padding:8px 18px;font-size:13px;font-weight:600;color:#888;cursor:pointer;border-bottom:3px solid transparent}
+  .dtabs button.on{color:var(--green-d);border-bottom-color:var(--green)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .ferr{font-size:12.5px;color:var(--red);margin-top:4px;display:none} .ferr.on{display:block}
+  .cnts{display:flex;gap:18px;font-size:13px;margin:12px 0 6px;align-items:center}
+  .cnts b{font-size:15px}
+  .cnts .r{margin-left:auto}
+  .prev{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+  .prev th{position:sticky;top:0}
+  td.fail{color:var(--red);font-weight:600}
+  .foot{display:flex;justify-content:center;gap:14px;padding:12px 18px 18px}
+  .toast{position:fixed;right:22px;bottom:22px;background:#263238;color:#fff;padding:10px 16px;border-radius:6px;font-size:13px;display:none;z-index:40}
+  .toast.on{display:block}
+  .rd-note{background:var(--note);border-left:4px solid var(--note-b);border-radius:4px;padding:9px 12px;margin:10px 0;font-size:12.5px;line-height:1.6;color:#4a4200}
+  .rd-note code{background:#f3e9b0;padding:0 4px;border-radius:3px;font-size:12px}
+  .rd-note b{color:#3a3300}
+  body.hide-notes .rd-note,body.hide-notes .demo,body.hide-notes .pill-new{display:none}
+  .pill-new{background:#d93025;color:#fff;border-radius:8px;font-size:10px;padding:0 6px;margin-left:5px;vertical-align:middle;font-weight:700}
+  .pg{display:flex;justify-content:flex-end;gap:14px;padding:10px 2px 0;font-size:12.5px;color:#444}
+  .file-name{font-size:12.5px;color:#555}
+  .demo{font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo">BETALLY</div>
+    <div class="item">3. Payment Management</div>
+    <div class="sub">3.1 Deposit List</div>
+    <div class="sub">3.2 Withdraw List</div>
+    <div class="sub">3.3 Bank List</div>
+    <div class="sub on">3.4 Payment Level</div>
+    <div class="sub">3.5 Payment Method Management</div>
+    <div class="sub">3.10 Manual Balance Adjustment</div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <h1>3.4 Payment Level</h1>
+      <div class="sws">
+        <label class="sw"><input type="checkbox" id="permSw" checked> DEMO：登入者有 3.4 › Edit</label>
+        <label class="sw"><input type="checkbox" id="noteSw" checked> 顯示 RD 註記</label>
+      </div>
+    </div>
+
+    <div class="rd-note">
+      <b>本需求範圍</b>：<code>3.4</code> 每一列加 <code>Import</code><span class="pill-new">NEW</span>，開 <code>Import Players</code> 對話框<span class="pill-new">NEW</span>，把會員的 Payment Level 改成這一列的 Level。只有標 NEW 的地方是本需求改動，其餘是現況。<br>
+      <b>權限</b>：登入者有 <code>3.4 › Edit</code> 才顯示 <code>Import</code>。前端＋後端都要擋：沒有 <code>3.4 › Edit</code> 時，預覽 API 與匯入 API 回 <code>403</code>，不改動會員。右上的 DEMO 開關可以切換有無權限。<br>
+      <b>資料範圍</b>：目標 Level 要是登入者在 <code>3.4</code> 看得到的 Level；會員要是登入者在 <code>2.1 Player List</code> 查得到的會員，沿用既有範圍、本需求不改。兩支 API 依序檢查：沒有 <code>3.4 › Edit</code> → <code>403 FORBIDDEN</code>；請求欄位不對 → <code>400 REQUEST_INVALID</code>；目標 Level 看不到（含不存在、已刪除）→ <code>403 FORBIDDEN</code>。<code>403</code> 時前端顯示 <code>You cannot import players to this payment level.</code>，<code>400 REQUEST_INVALID</code> 時顯示 <code>The request is invalid.</code>。後端只回錯誤碼，顯示文字由前端依錯誤碼決定。這些情況都不回預覽表，不改動會員。<br>
+      <b>自動分級</b>：匯入不加鎖定。匯入後，後端不新增讓自動分級跳過會員的標記，會員照現有自動分級規則運作。<br>
+      <b>不做</b>：批次移出、匯入歷史頁、改自動分級規則、Excel 檔。
+    </div>
+
+    <div class="tabs"><span class="on">Payment Level</span><span>Sort</span></div>
+    <div class="card" style="border-radius:0 0 8px 8px">
+      <div style="text-align:right;margin-bottom:10px"><button class="btn p s">＋ Add</button></div>
+      <table>
+        <thead><tr><th>Actions</th><th>Priority</th><th>Name</th><th>Freeze Period</th><th class="num">Single Deposit Amount</th><th class="num">Total Deposit Amount</th><th class="num">Total Deposit Count</th><th class="num">Total Withdrawal</th><th class="num">Total Withdrawal Count</th><th class="num">Player Count</th></tr></thead>
+        <tbody id="lvBody"></tbody>
+      </table>
+      <div class="pg"><button class="btn s" id="colSet" style="margin-right:auto">⚙ Columns Settings</button><span>Items per page 10</span><span id="pgTxt"></span></div>
+      <div class="rd-note"><b>DEMO</b>：列表的 Level、門檻、<code>Player Count</code> 與分頁是示意資料。<code>Columns Settings</code> 是現況按鈕（現況：<code>Created By</code>、<code>Created Date</code>、<code>Updated By</code>、<code>Updated Time</code> 在裡面，預設不顯示），本需求不改，mockup 不呈現它的選單。<code>Edit</code>、<code>Players</code>、<code>Reset</code> 是現況按鈕，本需求不改，mockup 不呈現點擊後的頁面（現況：<code>Edit</code> 開 <code>3.4 Payment Level - Edit</code>；<code>Players</code> 跳到 <code>2.1 Player List</code> 並帶這個 Level；<code>Reset Level</code> 那一列沒有 <code>Reset</code>）。<br><b>Import 按鈕</b><span class="pill-new">NEW</span>：文字按鈕，放在 <code>Actions</code> 欄現有圖示之後，每一列都有，<code>Reset Level</code> 也有。送出後前端重新查詢列表。每移動一個會員，目標 Level 的 <code>Player Count</code> 加 1，原 Level 的 <code>Player Count</code> 減 1。</div>
+    </div>
+  </main>
+</div>
+
+<!-- Import dialog -->
+<div class="mask" id="impMask">
+  <div class="dlg">
+    <h3 id="impTitle">Import Players</h3>
+    <div class="body">
+      <div class="dtabs"><button data-t="single" class="on">Single</button><button data-t="batch">Batch</button></div>
+
+      <div id="paneSingle">
+        <div class="row">
+          <div style="flex:1;max-width:360px"><input type="text" id="sUser" placeholder="Username"></div>
+          <button class="btn p s" id="sCheck">Check</button>
+        </div>
+        <div class="ferr" id="sErr">Enter a username.</div>
+        <div class="rd-note"><b>Single</b><span class="pill-new">NEW</span>：<code>Username</code> 必填。比對方式：去掉前後空白後完全比對，不分大小寫。按 <code>Check</code> 時空白或只有空白，前端不呼叫預覽 API，顯示 <code>Enter a username.</code>。連按多次 <code>Check</code> 時，前端只顯示最後一次 <code>Check</code> 的回應（mockup 是同步回應，看不出這條，正式版要做）。改了 <code>Username</code> 時，前端丟棄還沒回來的回應。按 <code>Check</code> 呼叫預覽 API，下方出一列預覽表。改了 <code>Username</code> 時，前端清空預覽表，<code>Submit</code> 不能按。開啟對話框時停在 <code>Single</code>；切換頁籤時清空預覽表。</div>
+      </div>
+
+      <div id="paneBatch" style="display:none">
+        <div class="row">
+          <button class="btn s" id="dlEx">⬇ Download Example</button>
+          <label class="btn p s" style="margin:0">⬆ Upload CSV<input type="file" id="fileIn" accept=".csv" style="display:none"></label>
+          <span class="file-name" id="fName"></span>
+        </div>
+        <div class="row demo" style="margin-top:8px">DEMO 範例檔：
+          <button class="btn s" data-demo="ok">正常名單</button>
+          <button class="btn s" data-demo="allfail">全部失敗</button>
+          <button class="btn s" data-demo="xlsx">非 .csv</button>
+          <button class="btn s" data-demo="hdr">標題錯誤</button>
+          <button class="btn s" data-demo="cols">資料 2 欄</button>
+          <button class="btn s" data-demo="empty">沒有資料列</button>
+          <button class="btn s" data-demo="big">超過上限</button>
+          <button class="btn s" data-demo="quote">雙引號沒成對</button>
+        </div>
+        <div class="ferr" id="bErr"></div>
+        <div class="rd-note">
+          <b>Batch</b><span class="pill-new">NEW</span>：<code>Download Example</code> 下載 <code>payment_level_import_example.csv</code>，內容只有標題列 <code>Username</code>。<br>
+          <b>CSV 規則</b>：副檔名 <code>.csv</code>（不分大小寫），UTF-8，檔頭的 BOM 略過，換行 <code>CRLF</code> 或 <code>LF</code>（單獨的 <code>CR</code> 在雙引號內或外都算格式錯誤；欄位內不可有換行），照 RFC 4180 解析。第一列解析出第一欄、去掉前後空白後是 <code>Username</code>，大小寫要相同。每列 1 欄，第二列起一列一個 Username。空白列略過。前端＋後端都要擋非 <code>.csv</code>：前端選檔時先擋，不呼叫預覽 API。<br>
+          <b>選新檔</b>：前端先清空預覽表，<code>Submit</code> 不能按；前一個檔案的預覽結果之後回來也丟掉。切頁籤、關對話框時一樣丟掉。<br>
+          <b>整個檔案不收</b>（不出預覽表，後端依序套用第一個成立的）：<br>
+          1. 副檔名不是 <code>.csv</code> → <code>400 FILE_TYPE_INVALID</code>，顯示 <code>Upload a .csv file.</code><br>
+          2. 原始位元組不是有效的 UTF-8（含 UTF-16 檔）→ <code>400 FILE_FORMAT_INVALID</code><br>
+          3. 不符合 RFC 4180（例：雙引號沒有成對、單獨的 <code>CR</code>、雙引號內有換行）→ <code>400 FILE_FORMAT_INVALID</code><br>
+          4. 檔案沒有內容，或第一列的第一欄去掉前後空白後不是 <code>Username</code> → <code>400 FILE_FORMAT_INVALID</code><br>
+          5. 有任何一列超過 1 欄 → <code>400 FILE_FORMAT_INVALID</code>（2～5 都顯示 <code>The file format is invalid. Use the example file.</code>）<br>
+          6. 沒有資料列 → <code>400 FILE_EMPTY</code>，顯示 <code>The file has no data.</code><br>
+          7. 資料列超過上限 → <code>400 FILE_TOO_MANY_ROWS</code>，顯示 <code>The file has too many rows.</code>；等於上限時照常出預覽表。<br>
+          <b>筆數上限</b>：與 <code>3.10 Batch Add</code> 的筆數上限相同。DEMO：這裡用 5 筆示意。
+        </div>
+      </div>
+
+      <div id="prevWrap" style="display:none">
+        <div class="cnts"><span>Total <b id="cT">0</b></span><span>Valid <b id="cV">0</b></span><span>Failed <b id="cF" style="color:var(--red)">0</b></span><button class="btn s r" id="expBtn">Export CSV</button></div>
+        <div class="prev"><table><thead><tr><th>Username</th><th>Current Level</th><th>Fail</th></tr></thead><tbody id="prevBody"></tbody></table></div>
+        <div class="rd-note">
+          <b>預覽表</b><span class="pill-new">NEW</span>：欄位 <code>Username</code>、<code>Current Level</code>（<code>DOES_NOT_EXIST</code>、<code>MULTIPLE_MATCHES</code> 時顯示 <code>-</code>）、<code>Fail</code>（有效列空白）。上方顯示 <code>Total</code>、<code>Valid</code>、<code>Failed</code>。<code>Export CSV</code> 只在 <code>Batch</code> 頁籤，下載 <code>payment_level_import_preview.csv</code>，3 欄，照 RFC 4180 加雙引號跳脫。<br>
+          <b>Fail 代碼</b>（後端逐列判斷，由上往下套用第一個成立的）：<br>
+          1. 可見的會員裡比對到 0 個會員 → <code>DOES_NOT_EXIST</code><br>
+          2. 可見的會員裡比對到 2 個（含）以上的會員 → <code>MULTIPLE_MATCHES</code><br>
+          3. 同一份名單的前面列已有比對結果相同的 Username（大小寫不同也算）→ <code>DUPLICATED</code><br>
+          4. 會員目前就在目標 Level → <code>ALREADY_IN_LEVEL</code><br>
+          5. 第 1～4 條都不成立 → 有效列。第 1～4 條都不成立、會員在別的 Level 時，是有效列。會員的帳號狀態（停用、封鎖）不影響判斷。<br>
+          <b>Submit</b>：沒有有效列時不能按。
+        </div>
+      </div>
+    </div>
+    <div class="foot"><button class="btn" id="impCancel">Cancel</button><button class="btn p" id="impSubmit" disabled>Submit</button></div>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div class="mask" id="cfMask">
+  <div class="dlg sm">
+    <h3>Confirm</h3>
+    <div class="body"><p id="cfMsg" style="margin:6px 0 10px"></p>
+      <div class="rd-note"><b>送出</b><span class="pill-new">NEW</span>：按 <code>Cancel</code> 不呼叫匯入 API。按 <code>Confirm</code> 時，前端帶預覽表的有效列 Username 呼叫匯入 API。<br>
+      <b>重新判斷</b>：後端照名單順序，處理到每個 Username 時以當下的資料，照預覽表的 Fail 規則重新判斷。變成失敗列的會員不改動，算進失敗筆數。確認框打開時，送出的名單固定為當下預覽表的有效列；預覽表被清空時，確認框關閉。<br>
+      <b>每個會員一個交易</b>：Level 改成目標 Level、目標 Level <code>Player Count</code> 加 1、原 Level <code>Player Count</code> 減 1、在既有的會員異動紀錄寫一筆（操作者、時間、原 Level、新 Level），四件事同時生效或同時不生效。交易失敗的會員算進失敗筆數，<code>Fail</code> 是 <code>UNKNOWN_ERROR</code>；其他會員照常處理。<br>
+      <b>併發與重送</b>：同一個會員同時出現在兩個請求時，後端一次只處理一個，另一個等前一個處理完再以當下資料判斷。第 1～3 條都不成立時（會員仍可見、仍只比對到一個、不是名單內重複）：前一個已把會員移到相同目標 Level → 後一個判 <code>ALREADY_IN_LEVEL</code>，不改動、不寫紀錄；移到不同 Level → 後一個照常判斷，有效時再移一次、再寫一筆。匯入 API 不使用 <code>Idempotency-Key</code>，再送一次（含逾時後再送）當成新的匯入重新判斷。<br>
+      <b>錯誤</b>：匯入 API 回 <code>403</code> 或 <code>400</code> 時，前端關閉確認框，在對話框顯示錯誤文字，對話框保持開啟。前端不顯示 <code>failures</code> 明細。<code>failedCount</code> 是失敗的列數，等於 <code>failures</code> 筆數；<code>successCount</code> 加 <code>failedCount</code> 等於送出的筆數。<br>
+      <b>結果</b>：匯入 API 回 <code>200</code> 時，前端關閉對話框，顯示 <code>Import finished. Moved: {成功筆數}. Failed: {失敗筆數}.</code>，重新查詢列表。</div>
+    </div>
+    <div class="foot"><button class="btn" id="cfCancel">Cancel</button><button class="btn p" id="cfOk">Confirm</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LIMIT=5; // DEMO 上限示意
+const levels=[
+  {id:9,priority:0,name:'Reset Level',freeze:0,single:0,tDep:0,tDepC:0,tWd:0,tWdC:0},
+  {id:10,priority:1,name:'LEVEL 2',freeze:0,single:0,tDep:5000,tDepC:1,tWd:0,tWdC:0},
+  {id:11,priority:2,name:'VIP Fast',freeze:0,single:1000,tDep:50000,tDepC:10,tWd:0,tWdC:0}
+];
+const players=new Map([['qa001',9],['qa002',9],['qa003',10],['qa004',10],['qa005',11],['vip888',9],['vip999',10]]); // key 一律小寫
+const basePC={9:43,10:19,11:4};
+let cur=null,tab='single',preview=[],fromBatch=false,gen=0,pending=null; // gen：丟棄過期的讀檔結果
+const twins=new Set(['twin01']); // DEMO：可見範圍內有兩個會員比對到 twin01
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function count(id){return basePC[id]+[...players.values()].filter(v=>v===id).length}
+function renderList(){
+  const can=$('permSw').checked;
+  $('lvBody').innerHTML=levels.map(l=>`<tr><td><button class="icon-btn" title="Edit">✎</button><button class="icon-btn" title="Players">👥</button>${l.name!=='Reset Level'?'<button class="icon-btn" title="Reset">↻</button>':''}${can?`<button class="icon-btn imp" data-imp="${l.id}" title="Import">Import</button><span class="pill-new">NEW</span>`:''}</td><td>${l.priority}</td><td>${l.name}</td><td>${l.freeze}</td><td class="num">${fmt(l.single)}</td><td class="num">${fmt(l.tDep)}</td><td class="num">${fmt(l.tDepC)}</td><td class="num">${fmt(l.tWd)}</td><td class="num">${fmt(l.tWdC)}</td><td class="num" data-pc="${l.id}">${fmt(count(l.id))}</td></tr>`).join('');
+  $('pgTxt').textContent=`1 - ${levels.length} of ${levels.length}`;
+}
+function lvName(id){const l=levels.find(x=>x.id===id);return l?l.name:'-'}
+function judge(names){
+  const seen=new Set();
+  return names.map(n=>{const u=n.trim(),k=u.toLowerCase();let fail='';
+    if(twins.has(k)) return {u,cur:'-',fail:'MULTIPLE_MATCHES'};
+    if(!players.has(k)) fail='DOES_NOT_EXIST';
+    else if(seen.has(k)) fail='DUPLICATED';
+    else if(players.get(k)===cur.id) fail='ALREADY_IN_LEVEL';
+    if(players.has(k)) seen.add(k);
+    return {u,cur:players.has(k)?lvName(players.get(k)):'-',fail};});
+}
+function csvRows(text){ // RFC 4180；格式錯誤回 null
+  const rows=[];let row=[],f='',q=false,quoted=false,closed=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else{q=false;closed=true}}else if(c==='\r'||c==='\n')return null;else f+=c;continue} // 欄位內不可換行
+    if(c===','){row.push(f);f='';quoted=closed=false}
+    else if(c==='\n'){row.push(f);rows.push(row);row=[];f='';quoted=closed=false}
+    else if(c==='\r'){if(text[i+1]!=='\n')return null} // 單獨的 CR 算格式錯誤
+    else if(c==='"'){if(f!==''||quoted)return null;q=quoted=true}
+    else{if(closed)return null;f+=c}}
+  if(q)return null;
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  return rows;
+}
+const csvCell=v=>/[",\n\r]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+function showPreview(rows){
+  preview=rows;
+  $('prevWrap').style.display=rows?'block':'none';
+  if(!rows){$('impSubmit').disabled=true;pending=null;($('cfMask').classList.remove('on'),$('impMask').inert=false);return}
+  const v=rows.filter(r=>!r.fail).length;
+  $('cT').textContent=rows.length;$('cV').textContent=v;$('cF').textContent=rows.length-v;
+  $('expBtn').style.display=fromBatch?'':'none';
+  $('prevBody').innerHTML=rows.map(r=>`<tr><td>${esc(r.u)}</td><td>${esc(r.cur)}</td><td class="fail">${r.fail}</td></tr>`).join('');
+  $('impSubmit').disabled=v===0;
+}
+function setTab(t){
+  tab=t;gen++;document.querySelectorAll('.dtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('paneSingle').style.display=t==='single'?'':'none';$('paneBatch').style.display=t==='batch'?'':'none';
+  $('sErr').classList.remove('on');$('bErr').classList.remove('on');$('fName').textContent='';showPreview(null);
+}
+function openImp(id){gen++;cur=levels.find(l=>l.id===id);$('impTitle').textContent='Import Players — '+cur.name;$('sUser').value='';setTab('single');$('impMask').classList.add('on')}
+function bErr(m){$('bErr').textContent=m;$('bErr').classList.add('on');showPreview(null)}
+function handleFile(name,text){
+  $('fName').textContent=name;$('bErr').classList.remove('on');fromBatch=true;
+  if(!/\.csv$/i.test(name)) return bErr('Upload a .csv file.');
+  const rows=csvRows(text.replace(/^\uFEFF/,''));
+  if(!rows) return bErr('The file format is invalid. Use the example file.');
+  if(!rows.length||(rows[0][0]||'').trim()!=='Username') return bErr('The file format is invalid. Use the example file.');
+  const data=rows.slice(1).filter(r=>r.join('').trim()!=='');
+  if(rows.some(r=>r.length>1)) return bErr('The file format is invalid. Use the example file.');
+  if(!data.length) return bErr('The file has no data.');
+  if(data.length>LIMIT) return bErr('The file has too many rows.');
+  showPreview(judge(data.map(r=>r[0])));
+}
+function toast(m){$('toast').textContent=m;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2600)}
+function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click()}
+
+document.addEventListener('click',e=>{
+  const imp=e.target.closest('[data-imp]'); if(imp) openImp(+imp.dataset.imp);
+  const t=e.target.closest('.dtabs button'); if(t) setTab(t.dataset.t);
+  const d=e.target.closest('[data-demo]'); if(d){
+    const k=d.dataset.demo;gen++;showPreview(null); // DEMO 範例也要讓還沒回來的讀檔結果作廢
+    const F={ok:['players.csv','Username\nqa001\nqa003\n qa005 \nqa003\nnobody\n\n'],
+      allfail:['players.csv','Username\nnobody\nghost\ntwin01\n'],quote:['players.csv','Username\n"qa001\n'],
+      xlsx:['players.xlsx','Username\nqa001\n'],hdr:['players.csv','Name\nqa001\n'],cols:['players.csv','Username\nqa001,LEVEL 2\n'],
+      empty:['players.csv','Username\n\n'],big:['players.csv','Username\nqa001\nqa002\nqa003\nqa004\nqa005\nvip888\n']}[k];
+    handleFile(F[0],F[1]);
+  }
+});
+$('permSw').onchange=()=>{renderList();if(!$('permSw').checked){gen++;pending=null;($('cfMask').classList.remove('on'),$('impMask').inert=false);$('impMask').classList.remove('on')}};
+$('noteSw').onchange=()=>document.body.classList.toggle('hide-notes',!$('noteSw').checked);
+$('sCheck').onclick=()=>{const u=$('sUser').value;fromBatch=false;
+  if(!u.trim()){$('sErr').classList.add('on');showPreview(null);return}
+  $('sErr').classList.remove('on');showPreview(judge([u]));};
+$('dlEx').onclick=()=>dl('payment_level_import_example.csv','Username\n');
+$('fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
+  const g=++gen;$('bErr').classList.remove('on');showPreview(null);$('fName').textContent=f.name;
+  if(!/\.csv$/i.test(f.name)){fromBatch=true;return bErr('Upload a .csv file.')} // 前端先擋，不呼叫預覽 API
+  const r=new FileReader();r.onload=()=>{if(g!==gen||tab!=='batch')return;let t;
+    try{t=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(r.result)}catch(_){return bErr('The file format is invalid. Use the example file.')} // 原始位元組嚴格解 UTF-8
+    handleFile(f.name,t)};r.readAsArrayBuffer(f)};
+$('expBtn').onclick=()=>dl('payment_level_import_preview.csv','Username,Current Level,Fail\r\n'+preview.map(r=>[r.u,r.cur,r.fail].map(csvCell).join(',')).join('\r\n'));
+$('sUser').addEventListener('input',()=>{$('sErr').classList.remove('on');showPreview(null)});
+$('impCancel').onclick=()=>{gen++;$('impMask').classList.remove('on')};
+$('impSubmit').onclick=()=>{pending={lv:cur.id,names:preview.filter(r=>!r.fail).map(r=>r.u)};const v=pending.names.length;$('cfMsg').textContent=`Move players to ${cur.name}? Players: ${v}`;$('cfMask').classList.add('on');$('impMask').inert=true;$('cfOk').focus()}; // 確認框開著時背景不可操作
+$('cfCancel').onclick=()=>($('cfMask').classList.remove('on'),$('impMask').inert=false);
+$('cfOk').onclick=()=>{if(!$('cfMask').classList.contains('on')||!pending||pending.lv!==cur.id||!$('permSw').checked)return;const re=judge(pending.names);pending=null;let n=0; // 送出當下重新判斷
+  re.forEach(r=>{if(!r.fail){players.set(r.u.toLowerCase(),cur.id);n++}});
+  ($('cfMask').classList.remove('on'),$('impMask').inert=false);$('impMask').classList.remove('on');renderList();toast(`Import finished. Moved: ${n}. Failed: ${re.length-n}.`)};
+renderList();
+</script>
+</body>
+</html>

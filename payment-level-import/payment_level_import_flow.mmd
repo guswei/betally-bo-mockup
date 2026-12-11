@@ -1,0 +1,36 @@
+flowchart TD
+    A[財務進入 3.4 Payment Level] --> B{有 3.4 Edit 權限}
+    B -- 否 --> X[前端不顯示 Import<br/>直接呼叫 API 回 403]
+    B -- 是 --> C[某一列按 Import<br/>開在 Single 頁籤]
+    C --> D{Single 或 Batch}
+    D -- Single --> E{Username 有內容}
+    E -- 否 --> Y1[顯示 Enter a username.<br/>不呼叫 API]
+    E -- 是 --> P[呼叫預覽 API]
+    D -- Batch --> G0{副檔名是 .csv}
+    G0 -- 否 --> Y0[前端顯示 Upload a .csv file.<br/>不呼叫 API]
+    G0 -- 是 --> P
+    P --> K1{後端檢查：Edit 權限<br/>請求欄位<br/>目標 Level 看得到}
+    K1 -- 否 --> X2[依序：無 Edit 回 403 FORBIDDEN<br/>欄位不合法回 400 REQUEST_INVALID<br/>Level 看不到回 403 FORBIDDEN<br/>不出預覽表]
+    K1 -- 是 --> S{請求是 Batch}
+    S -- 否 Single --> F
+    S -- 是 --> G{檔案符合 CSV 規則<br/>且不超過上限}
+    G -- 否 --> Y2[依整檔不收表回 400 FILE_*<br/>前端顯示對應文字<br/>不出預覽表]
+    G -- 是 --> F[預覽表<br/>逐列判斷 Fail]
+    F --> H{有有效列}
+    H -- 否 --> Y3[Submit 不能按]
+    H -- 是 --> I{確認框}
+    I -- Cancel --> Y4[不呼叫匯入 API]
+    I -- Confirm --> K2{後端檢查：Edit 權限<br/>請求欄位<br/>目標 Level 看得到}
+    K2 -- 否 --> X3[依序：無 Edit 回 403 FORBIDDEN<br/>欄位不合法回 400 REQUEST_INVALID<br/>Level 看不到回 403 FORBIDDEN<br/>不改動會員，對話框顯示錯誤]
+    K2 -- 是 --> J[逐個會員重新判斷<br/>每個會員一個交易]
+    J --> M{有會員移動成功}
+    M -- 否 --> Y5[不改動會員<br/>顯示 Moved: 0 與 Failed 筆數<br/>關閉對話框並重查列表]
+    M -- 是 --> Z[成功的會員移到目標 Level<br/>兩邊 Player Count 更新<br/>寫異動紀錄<br/>顯示 Moved 與 Failed 筆數<br/>關閉對話框並重查列表]
+    classDef step fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef fail fill:#fdecea,stroke:#c0392b,color:#7f1d1d
+    classDef ok fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class A,C,P,F,J step
+    class B,D,E,G0,K1,S,G,H,I,K2,M decision
+    class X,X2,X3,Y0,Y1,Y2,Y3,Y4,Y5 fail
+    class Z ok
