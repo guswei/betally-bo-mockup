@@ -84,6 +84,8 @@
       <h1>3.4 Payment Level</h1>
       <div class="sws">
         <label class="sw"><input type="checkbox" id="permSw" checked> DEMO：登入者有 3.4 › Edit</label>
+        <label class="sw"><input type="checkbox" id="pauseSw"> DEMO：暫停背景處理</label>
+        <button class="sw" id="resBtn" style="cursor:pointer">DEMO：開啟結果畫面</button>
         <label class="sw"><input type="checkbox" id="noteSw" checked> 顯示 RD 註記</label>
       </div>
     </div>
@@ -92,8 +94,11 @@
       <b>本需求範圍</b>：<code>3.4</code> 每一列加 <code>Import</code><span class="pill-new">NEW</span>，開 <code>Import Players</code> 對話框<span class="pill-new">NEW</span>，把會員的 Payment Level 改成這一列的 Level。只有標 NEW 的地方是本需求改動，其餘是現況。<br>
       <b>權限</b>：登入者有 <code>3.4 › Edit</code> 才顯示 <code>Import</code>。前端＋後端都要擋：沒有 <code>3.4 › Edit</code> 時，預覽 API 與匯入 API 回 <code>403</code>，不改動會員。右上的 DEMO 開關可以切換有無權限。<br>
       <b>資料範圍</b>：目標 Level 要是登入者在 <code>3.4</code> 看得到的 Level；會員要是登入者在 <code>2.1 Player List</code> 查得到的會員，沿用既有範圍、本需求不改。兩支 API 依序檢查：沒有 <code>3.4 › Edit</code> → <code>403 FORBIDDEN</code>；請求欄位不對 → <code>400 REQUEST_INVALID</code>；目標 Level 看不到（含不存在、已刪除）→ <code>403 FORBIDDEN</code>。<code>403</code> 時前端顯示 <code>You cannot import players to this payment level.</code>，<code>400 REQUEST_INVALID</code> 時顯示 <code>The request is invalid.</code>。後端只回錯誤碼，顯示文字由前端依錯誤碼決定。這些情況都不回預覽表，不改動會員。<br>
+      <b>送出是非同步</b><span class="pill-new">NEW</span>：預覽 API 同步回應。匯入 API 建立匯入批次後立即回 <code>202</code>，會員在背景逐個處理，處理結果在結果畫面<span class="pill-new">NEW</span>看。同一個目標 Level 一次只有一個處理中的批次（兩個請求都通過 Spec 第 6 節順序 1～3 時，第二個送出回 <code>409 IMPORT_IN_PROGRESS</code>）；目標 Level 有處理中的批次時，<code>3.4</code> 列表不顯示任何處理中的提示。<br>
+      <b>筆數上限</b>：1000 個 Username（含 1000）。<code>Single</code>、<code>Batch</code>、預覽 API、匯入 API 都一樣。<br>
+      <b>DEMO 開關</b>：右上「暫停背景處理」打開時，mockup 的匯入批次停在 <code>Processing</code>，用來示範 <code>409</code> 與處理中的筆數；「開啟結果畫面」只存在 mockup，正式版的結果畫面入口由 RD 決定。<br>
       <b>自動分級</b>：匯入不加鎖定。匯入後，後端不新增讓自動分級跳過會員的標記，會員照現有自動分級規則運作。<br>
-      <b>不做</b>：批次移出、匯入歷史頁、改自動分級規則、Excel 檔。
+      <b>不做</b>：批次移出、取消或重跑匯入批次、改自動分級規則、Excel 檔。
     </div>
 
     <div class="tabs"><span class="on">Payment Level</span><span>Sort</span></div>
@@ -104,16 +109,17 @@
         <tbody id="lvBody"></tbody>
       </table>
       <div class="pg"><button class="btn s" id="colSet" style="margin-right:auto">⚙ Columns Settings</button><span>Items per page 10</span><span id="pgTxt"></span></div>
-      <div class="rd-note"><b>DEMO 測試用戶</b>（只存在 mockup，正式環境沒有）：目前不在目標 Level 的用戶，就是有效匯入。匯入後會留在新 Level，重新整理頁面回到下表狀態。Single 與 CSV 示意上限都是 5 筆。
+      <div class="rd-note"><b>DEMO 測試用戶</b>（只存在 mockup，正式環境沒有）：目前不在目標 Level 的用戶，就是有效匯入。匯入後會留在新 Level，重新整理頁面回到下表狀態。mockup 的背景處理每 0.7 秒處理一個會員。
         <table style="margin-top:6px;width:auto"><thead><tr><th>Username</th><th>目前所在 Level</th><th>用途</th></tr></thead><tbody>
           <tr><td><code>qa001</code>、<code>qa002</code>、<code>vip888</code></td><td>Reset Level</td><td>有效匯入（目標不是 Reset Level 時）</td></tr>
           <tr><td><code>qa003</code>、<code>qa004</code>、<code>vip999</code></td><td>LEVEL 2</td><td>有效匯入（目標不是 LEVEL 2 時）</td></tr>
           <tr><td><code>qa005</code></td><td>VIP Fast</td><td>有效匯入（目標不是 VIP Fast 時）</td></tr>
+          <tr><td><code>err01</code></td><td>Reset Level</td><td>預覽是有效列；背景處理時示範交易失敗，結果畫面是 <code>UNKNOWN_ERROR</code></td></tr>
           <tr><td><code>twin01</code></td><td>-</td><td><code>MULTIPLE_MATCHES</code>（示範兩個同名會員）</td></tr>
           <tr><td>其他名字（例：<code>test</code>）</td><td>-</td><td><code>DOES_NOT_EXIST</code></td></tr>
         </tbody></table>
         例：在 VIP Fast 按 Import，Single 輸入 <code>qa001,qa003,vip999</code>，三個都是有效列；再加 <code>qa005</code> 會是 <code>ALREADY_IN_LEVEL</code>，同一人輸入兩次第二次是 <code>DUPLICATED</code>。</div>
-      <div class="rd-note"><b>DEMO</b>：列表的 Level、門檻、<code>Player Count</code> 與分頁是示意資料。<code>Columns Settings</code> 是現況按鈕（現況：<code>Created By</code>、<code>Created Date</code>、<code>Updated By</code>、<code>Updated Time</code> 在裡面，預設不顯示），本需求不改，mockup 不呈現它的選單。<code>Edit</code>、<code>Player List</code>、<code>Reset</code> 是現況圖示按鈕，本需求不改，mockup 不呈現點擊後的頁面（現況：<code>Edit</code> 開 <code>3.4 Payment Level - Edit</code>；<code>Player List</code> 跳到 <code>2.1 Player List</code> 並帶這個 Level；<code>Reset Level</code> 那一列沒有 <code>Reset</code>）。<br><b>Import 按鈕</b><span class="pill-new">NEW</span>：圖示按鈕，Material icon <code>group_add</code>，顏色與大小同現有圖示。滑鼠移上去時，圖示下方顯示浮動字 <code>Import</code>，樣式同現有圖示的浮動字（<code>Edit</code>、<code>Player List</code>、<code>Reset</code>）。放在 <code>Actions</code> 欄現有圖示之後，每一列都有，<code>Reset Level</code> 也有。送出後前端重新查詢列表。每移動一個會員，目標 Level 的 <code>Player Count</code> 加 1，原 Level 的 <code>Player Count</code> 減 1。</div>
+      <div class="rd-note"><b>DEMO</b>：列表的 Level、門檻、<code>Player Count</code> 與分頁是示意資料。<code>Columns Settings</code> 是現況按鈕（現況：<code>Created By</code>、<code>Created Date</code>、<code>Updated By</code>、<code>Updated Time</code> 在裡面，預設不顯示），本需求不改，mockup 不呈現它的選單。<code>Edit</code>、<code>Player List</code>、<code>Reset</code> 是現況圖示按鈕，本需求不改，mockup 不呈現點擊後的頁面（現況：<code>Edit</code> 開 <code>3.4 Payment Level - Edit</code>；<code>Player List</code> 跳到 <code>2.1 Player List</code> 並帶這個 Level；<code>Reset Level</code> 那一列沒有 <code>Reset</code>）。<br><b>Import 按鈕</b><span class="pill-new">NEW</span>：圖示按鈕，Material icon <code>group_add</code>，顏色與大小同現有圖示。滑鼠移上去時，圖示下方顯示浮動字 <code>Import</code>，樣式同現有圖示的浮動字（<code>Edit</code>、<code>Player List</code>、<code>Reset</code>）。放在 <code>Actions</code> 欄現有圖示之後，每一列都有，<code>Reset Level</code> 也有。送出後前端重新查詢列表。背景處理每移動一個會員，目標 Level 的 <code>Player Count</code> 加 1，原 Level 的 <code>Player Count</code> 減 1。</div>
     </div>
   </main>
 </div>
@@ -123,6 +129,7 @@
   <div class="dlg">
     <h3 id="impTitle">Import Players</h3>
     <div class="body">
+      <div class="ferr" id="impErr" style="margin-bottom:8px"></div>
       <div class="dtabs"><button data-t="single" class="on">Single</button><button data-t="batch">Batch</button></div>
 
       <div id="paneSingle">
@@ -131,7 +138,7 @@
           <button class="btn p s" id="sCheck">Check</button>
         </div>
         <div class="ferr" id="sErr">Enter a username.</div>
-        <div class="rd-note"><b>Single</b><span class="pill-new">NEW</span>：<code>Username</code> 必填，可以輸入一個或多個，用半形逗號 <code>,</code> 分隔（例：<code>test,test2</code>）。前端按 <code>Check</code> 時切開，每段去掉前後空白、略過空白段，送 <code>usernames</code> 清單給預覽 API；預覽表一個 Username 一列。筆數上限同 CSV（mockup 示意 5 筆），超過時前端不呼叫 API，顯示 <code>Enter no more than {筆數上限} usernames.</code>。同一個 Username 輸入多次時，第二次起是 <code>DUPLICATED</code>。比對方式：去掉前後空白後完全比對，不分大小寫。按 <code>Check</code> 時切開後沒有任何 Username，前端不呼叫預覽 API，顯示 <code>Enter a username.</code>。連按多次 <code>Check</code> 時，前端只顯示最後一次 <code>Check</code> 的回應（mockup 是同步回應，看不出這條，正式版要做）。改了 <code>Username</code> 時，前端丟棄還沒回來的回應。按 <code>Check</code> 呼叫預覽 API，下方出預覽表。改了 <code>Username</code> 時，前端清空預覽表，<code>Submit</code> 不能按。開啟對話框時停在 <code>Single</code>；切換頁籤時清空預覽表。</div>
+        <div class="rd-note"><b>Single</b><span class="pill-new">NEW</span>：<code>Username</code> 必填，可以輸入一個或多個，用半形逗號 <code>,</code> 分隔（例：<code>test,test2</code>）。前端按 <code>Check</code> 時切開，每段去掉前後空白、略過空白段，送 <code>usernames</code> 清單給預覽 API；預覽表一個 Username 一列。最多 1000 個（含 1000 個）。多於 1000 個時，前端不呼叫 API，顯示 <code>Enter no more than 1000 usernames.</code>。同一個 Username 輸入多次時，每一列照下方預覽表的 Fail 規則判斷。可見的會員裡只比對到一個會員時，第二次起是 <code>DUPLICATED</code>。比對方式：去掉前後空白後完全比對，不分大小寫。按 <code>Check</code> 時切開後沒有任何 Username，前端不呼叫預覽 API，顯示 <code>Enter a username.</code>。連按多次 <code>Check</code> 時，前端只顯示最後一次 <code>Check</code> 的回應（mockup 是同步回應，看不出這條，正式版要做）。改了 <code>Username</code> 時，前端丟棄還沒回來的回應。按 <code>Check</code> 呼叫預覽 API，下方出預覽表。改了 <code>Username</code> 時，前端清空預覽表，<code>Submit</code> 不能按。開啟對話框時停在 <code>Single</code>；切換頁籤時清空預覽表。</div>
       </div>
 
       <div id="paneBatch" style="display:none">
@@ -147,7 +154,7 @@
           <button class="btn s" data-demo="hdr">標題錯誤</button>
           <button class="btn s" data-demo="cols">資料 2 欄</button>
           <button class="btn s" data-demo="empty">沒有資料列</button>
-          <button class="btn s" data-demo="big">超過上限</button>
+          <button class="btn s" data-demo="big">超過上限（1001 列）</button>
           <button class="btn s" data-demo="quote">雙引號沒成對</button>
         </div>
         <div class="ferr" id="bErr"></div>
@@ -162,8 +169,8 @@
           4. 檔案沒有內容，或第一列的第一欄去掉前後空白後不是 <code>Username</code> → <code>400 FILE_FORMAT_INVALID</code><br>
           5. 有任何一列超過 1 欄 → <code>400 FILE_FORMAT_INVALID</code>（2～5 都顯示 <code>The file format is invalid. Use the example file.</code>）<br>
           6. 沒有資料列 → <code>400 FILE_EMPTY</code>，顯示 <code>The file has no data.</code><br>
-          7. 資料列超過上限 → <code>400 FILE_TOO_MANY_ROWS</code>，顯示 <code>The file has too many rows.</code>；等於上限時照常出預覽表。<br>
-          <b>筆數上限</b>：與 <code>3.10 Batch Add</code> 的筆數上限相同。DEMO：這裡用 5 筆示意。
+          7. 資料列多於 1000 列 → <code>400 FILE_TOO_MANY_ROWS</code>，顯示 <code>The file has too many rows.</code>；剛好 1000 列時照常出預覽表。<br>
+          <b>筆數上限</b>：資料列最多 1000 列（含 1000 列）。DEMO「超過上限」範例檔有 1001 列。
         </div>
       </div>
 
@@ -178,11 +185,13 @@
           3. 同一份名單的前面列已有比對結果相同的 Username（大小寫不同也算）→ <code>DUPLICATED</code><br>
           4. 會員目前就在目標 Level → <code>ALREADY_IN_LEVEL</code><br>
           5. 第 1～4 條都不成立 → 有效列。第 1～4 條都不成立、會員在別的 Level 時，是有效列。會員的帳號狀態（停用、封鎖）不影響判斷。<br>
-          <b>Submit</b>：沒有有效列時不能按。
+          <b>Submit</b>：沒有有效列時不能按。這個目標 Level 在送出後的 60 秒倒數中時也不能按（見下方）。
         </div>
       </div>
+      <div class="rd-note"><b>送出後 60 秒倒數</b><span class="pill-new">NEW</span>：前端收到匯入 API 的 <code>202</code> 時，這個目標 Level 開始 60 秒倒數。倒數中 <code>Submit</code> 不能按，文字是 <code>Submit ({剩餘秒數}s)</code>（例 <code>Submit (59s)</code>），前端不呼叫匯入 API；滿 60 秒恢復 <code>Submit</code>，有有效列時可以按。每個目標 Level 分開倒數，Level A 倒數中不影響 Level B。倒數只存在前端，重新整理頁面全部歸零。匯入 API 回 <code>403</code>、<code>400</code>、<code>409</code> 或沒有回應時不開始倒數。倒數中 <code>Check</code> 與 <code>Upload CSV</code> 照常可以用。後端不檢查 60 秒，同一個目標 Level 的重複送出由 <code>409 IMPORT_IN_PROGRESS</code> 擋。<br>
+      <b>DEMO</b>：倒數中出現的「跳過倒數」按鈕只存在 mockup，用來示範 60 秒後的行為（例：前一批還在處理時再送出回 <code>409</code>），正式版沒有。</div>
     </div>
-    <div class="foot"><button class="btn" id="impCancel">Cancel</button><button class="btn p" id="impSubmit" disabled>Submit</button></div>
+    <div class="foot"><button class="btn s" id="skipCool" style="display:none">DEMO：跳過倒數</button><button class="btn" id="impCancel">Cancel</button><button class="btn p" id="impSubmit" disabled>Submit</button><span class="pill-new" style="align-self:center">NEW 60s</span></div>
   </div>
 </div>
 
@@ -191,30 +200,60 @@
   <div class="dlg sm">
     <h3>Confirm</h3>
     <div class="body"><p id="cfMsg" style="margin:6px 0 10px"></p>
-      <div class="rd-note"><b>送出</b><span class="pill-new">NEW</span>：按 <code>Cancel</code> 不呼叫匯入 API。按 <code>Confirm</code> 時，前端帶預覽表的有效列 Username 呼叫匯入 API。<br>
-      <b>重新判斷</b>：後端照名單順序，處理到每個 Username 時以當下的資料，照預覽表的 Fail 規則重新判斷。變成失敗列的會員不改動，算進失敗筆數。確認框打開時，送出的名單固定為當下預覽表的有效列；預覽表被清空時，確認框關閉。<br>
-      <b>每個會員一個交易</b>：Level 改成目標 Level、目標 Level <code>Player Count</code> 加 1、原 Level <code>Player Count</code> 減 1、在既有的會員異動紀錄寫一筆（操作者、時間、原 Level、新 Level），四件事同時生效或同時不生效。交易失敗的會員算進失敗筆數，<code>Fail</code> 是 <code>UNKNOWN_ERROR</code>；其他會員照常處理。<br>
-      <b>併發與重送</b>：同一個會員同時出現在兩個請求時，後端一次只處理一個，另一個等前一個處理完再以當下資料判斷。第 1～3 條都不成立時（會員仍可見、仍只比對到一個、不是名單內重複）：前一個已把會員移到相同目標 Level → 後一個判 <code>ALREADY_IN_LEVEL</code>，不改動、不寫紀錄；移到不同 Level → 後一個照常判斷，有效時再移一次、再寫一筆。匯入 API 不使用 <code>Idempotency-Key</code>，再送一次（含逾時後再送）當成新的匯入重新判斷。<br>
-      <b>錯誤</b>：匯入 API 回 <code>403</code> 或 <code>400</code> 時，前端關閉確認框，在對話框顯示錯誤文字，對話框保持開啟。前端不顯示 <code>failures</code> 明細。<code>failedCount</code> 是失敗的列數，等於 <code>failures</code> 筆數；<code>successCount</code> 加 <code>failedCount</code> 等於送出的筆數。<br>
-      <b>結果</b>：匯入 API 回 <code>200</code> 時，前端關閉對話框，顯示 <code>Import finished. Moved: {成功筆數}. Failed: {失敗筆數}.</code>，重新查詢列表。</div>
+      <div class="rd-note"><b>送出</b><span class="pill-new">NEW</span>：按 <code>Cancel</code> 不呼叫匯入 API。按 <code>Confirm</code> 時，前端帶確認框當下預覽表的有效列 Username 呼叫匯入 API。確認框打開時，送出的名單固定為當下預覽表的有效列；預覽表被清空時，確認框關閉。<br>
+      <b>檢查順序</b>：沒有 <code>3.4 › Edit</code> → <code>403 FORBIDDEN</code>；請求欄位不對（空陣列、多於 1000 筆、空白元素）→ <code>400 REQUEST_INVALID</code>；目標 Level 看不到 → <code>403 FORBIDDEN</code>；目標 Level 有處理中的批次 → <code>409 IMPORT_IN_PROGRESS</code>，前端顯示 <code>An import to this payment level is in progress. Try again later.</code>。<code>409</code> 只有匯入 API 會回，預覽 API 不檢查處理中的批次。同一個目標 Level 同時收到兩個送出、兩個都通過前三關時，後端只建立一個批次，另一個回 <code>409</code>；沒通過前三關的請求照它命中的那一關回應。目標 Level 不同的批次可以同時處理。<br>
+      <b>錯誤</b>：匯入 API 回 <code>403</code>、<code>400</code> 或 <code>409</code> 時，前端關閉確認框，在對話框上方顯示錯誤文字，對話框保持開啟；後端不建立匯入批次，不改動會員。<br>
+      <b>成功</b>：檢查都通過時，後端建立匯入批次（狀態 <code>PROCESSING</code>），回 <code>202</code> 與 <code>{ "importBatchId": 整數 }</code>。前端關閉對話框，顯示 <code>Import started. Players: {送出的筆數}.</code>（筆數等於確認框的 <code>Players</code>），重新查詢列表；前端不顯示 <code>importBatchId</code>。背景還在處理時，列表的 <code>Player Count</code> 是查詢當下的數字。<br>
+      <b>背景處理（逐列判斷）</b>：名單的一列是 <code>usernames</code> 的一個位置，同一個 Username 出現兩次就是兩列。後端照名單順序逐列處理。處理每一列時，後端先檢查目標 Level 是否還存在。目標 Level 已不存在時，這一列 <code>UNKNOWN_ERROR</code>，不再跑 Fail 規則。目標 Level 還存在時，後端以處理當下的資料照預覽表的 Fail 規則判斷。可見的會員用處理這一列當下、送出者的資料範圍判斷。送出後後端不再檢查送出者的 <code>3.4 › Edit</code>，資料範圍照樣每一列重新取。全部列處理完，批次變成 <code>COMPLETED</code>。<br>
+      <b>每一列的結果</b>：有效列是一個交易，五件事同時生效或同時不生效：Level 改成目標 Level、目標 Level <code>Player Count</code> 加 1、原 Level <code>Player Count</code> 減 1、在既有的會員異動紀錄寫一筆（操作者＝送出者、時間、原 Level、新 Level）、這一列記為成功。有效列的交易失敗時，後端另外保存這一列 <code>UNKNOWN_ERROR</code>。失敗列不改動會員，失敗筆數加 1，失敗明細寫一筆。一列失敗時，其他列照常處理。<br>
+      <b>中斷恢復</b>：處理中斷（例：服務重啟）後，後端從還沒保存處理結果的列繼續處理。已保存結果的列不重做，不重複計入筆數與失敗明細。已保存的成功仍是成功，已保存的失敗保留原本的 <code>Fail</code>。<br>
+      <b>同一個會員在兩個批次</b>：兩個處理中的批次，目標 Level 一定不同。後端一次只處理其中一個批次的這個會員。另一個批次等前一個處理完，再對這一列做逐列判斷。例：前一批把會員從 A 移到 B。後一批（目標 C）處理這一列時，會員仍在 B、仍可見、只比對到一個、不是名單內重複，這一列是有效列。例：後一批處理這一列前，會員已被其他操作移到 C，這一列是 <code>ALREADY_IN_LEVEL</code>。<br>
+      <b>重送</b>：匯入 API 不使用 <code>Idempotency-Key</code>。再送一次（含逾時後再送）時，後端照同樣的檢查順序檢查。通過時，後端建立新的匯入批次，再逐列判斷。<br>
+      <b>DEMO</b>：mockup 背景每處理一個會員就重畫列表，是示意。正式版在查詢列表時才顯示當下的 <code>Player Count</code>。</div>
     </div>
     <div class="foot"><button class="btn" id="cfCancel">Cancel</button><button class="btn p" id="cfOk">Confirm</button></div>
+  </div>
+</div>
+
+<!-- Import results (reference) -->
+<div class="mask" id="resMask">
+  <div class="dlg" style="width:900px">
+    <h3>Import Results<span class="pill-new">NEW</span></h3>
+    <div class="body">
+      <div style="text-align:right;margin-bottom:8px"><button class="btn s" id="resRefresh">Refresh</button></div>
+      <table><thead><tr><th>Payment Level</th><th>Operator</th><th>Submitted At</th><th>Status</th><th class="num">Total</th><th class="num">Success</th><th class="num">Failed</th><th>Failed Players</th></tr></thead><tbody id="resBody"></tbody></table>
+      <div class="rd-note"><b>結果畫面</b><span class="pill-new">NEW</span>：這是給 RD 參考的畫面。RD 有現成的批次處理結果畫面時，用現成畫面；位置與入口由 RD 決定；結果的保留期限沿用 RD 選用的現成畫面。不論用哪個畫面，內容一定要有下列項目：<br>1. 目標 Level（<code>Payment Level</code>）<br>2. 操作者（<code>Operator</code>，送出者帳號）<br>3. 送出時間（<code>Submitted At</code>，後端建立批次的時間）<br>4. 狀態（<code>Status</code>：<code>PROCESSING</code> 顯示 <code>Processing</code>，<code>COMPLETED</code> 顯示 <code>Completed</code>）<br>5. 總筆數（<code>Total</code>，匯入 API 收到的列數）<br>6. 成功筆數（<code>Success</code>）<br>7. 失敗筆數（<code>Failed</code>，等於失敗明細筆數）<br>8. 失敗明細（<code>Username</code>＋<code>Fail</code>，依名單順序）<br>
+      <b>失敗明細的 Fail</b>：<code>DOES_NOT_EXIST</code>、<code>MULTIPLE_MATCHES</code>、<code>DUPLICATED</code>、<code>ALREADY_IN_LEVEL</code>、<code>UNKNOWN_ERROR</code>。<br>
+      <b>筆數</b>：<code>Processing</code> 時，<code>Success</code>、<code>Failed</code>、失敗明細是到查詢當下已保存處理結果的列；<code>Completed</code> 時 <code>Success</code> 加 <code>Failed</code> 等於 <code>Total</code>。每次查詢顯示當下的狀態，不需要自動更新（mockup 用 <code>Refresh</code> 示意重新查詢）。<br>
+      <b>排序</b>：依送出時間，新的在上面。<br>
+      <b>權限</b>：有 <code>3.4 › Edit</code> 的登入者看得到可見的 Level 的批次，不限操作者。目標 Level 已刪除的批次不列出，後端照常保存它的處理結果。<br>
+      <b>同一次查詢</b>：<code>Success</code>、<code>Failed</code> 與失敗明細來自同一個時間點的資料，<code>Failed</code> 等於明細筆數。沒有 <code>3.4 › Edit</code> 時，前端不顯示入口，後端不回任何批次。<br>
+      <b>DEMO</b>：<code>Operator</code> 的 <code>finance01</code> 是示意帳號。右上「開啟結果畫面」只存在 mockup；沒有 <code>3.4 › Edit</code> 時這個 DEMO 按鈕跟著隱藏，示意正式入口隱藏。</div>
+    </div>
+    <div class="foot"><button class="btn" id="resClose">Close</button></div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const LIMIT=5; // DEMO 上限示意
+const LIMIT=1000; // 筆數上限
 const levels=[
   {id:9,priority:0,name:'Reset Level',freeze:0,single:0,tDep:0,tDepC:0,tWd:0,tWdC:0},
   {id:10,priority:1,name:'LEVEL 2',freeze:0,single:0,tDep:5000,tDepC:1,tWd:0,tWdC:0},
   {id:11,priority:2,name:'VIP Fast',freeze:0,single:1000,tDep:50000,tDepC:10,tWd:0,tWdC:0}
 ];
-const players=new Map([['qa001',9],['qa002',9],['qa003',10],['qa004',10],['qa005',11],['vip888',9],['vip999',10]]); // key 一律小寫
+const players=new Map([['qa001',9],['qa002',9],['qa003',10],['qa004',10],['qa005',11],['vip888',9],['vip999',10],['err01',9]]); // key 一律小寫
 const basePC={9:43,10:19,11:4};
 let cur=null,tab='single',preview=[],fromBatch=false,gen=0,pending=null; // gen：丟棄過期的讀檔結果
 const twins=new Set(['twin01']); // DEMO：可見範圍內有兩個會員比對到 twin01
+const errUsers=new Set(['err01']); // DEMO：背景處理時交易失敗
+const batches=[];let batchSeq=100; // DEMO：匯入批次
+const COOL_MS=60000,cool={}; // 送出後 60 秒倒數：只存在前端，每個目標 Level 分開，重新整理歸零
+const coolLeft=id=>Math.max(0,Math.ceil(((cool[id]||0)-Date.now())/1000));
+function updSubmit(){if(!cur)return;const left=coolLeft(cur.id),v=preview?preview.filter(r=>!r.fail).length:0;
+  $('impSubmit').disabled=!preview||v===0||left>0;$('impSubmit').textContent=left>0?`Submit (${left}s)`:'Submit';$('skipCool').style.display=left>0?'':'none'}
+setInterval(updSubmit,250);
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('en-US');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -222,16 +261,17 @@ function count(id){return basePC[id]+[...players.values()].filter(v=>v===id).len
 function renderList(){
   const can=$('permSw').checked;
   $('lvBody').innerHTML=levels.map(l=>`<tr><td><button class="icon-btn" data-tip="Edit"><span class="material-icons">edit</span></button><button class="icon-btn" data-tip="Player List"><span class="material-icons">groups</span></button>${l.name!=='Reset Level'?'<button class="icon-btn" data-tip="Reset"><span class="material-icons">restart_alt</span></button>':''}${can?`<button class="icon-btn imp" data-imp="${l.id}" data-tip="Import" aria-label="Import"><span class="material-icons">group_add</span></button><span class="pill-new">NEW</span>`:''}</td><td>${l.priority}</td><td>${l.name}</td><td>${l.freeze}</td><td class="num">${fmt(l.single)}</td><td class="num">${fmt(l.tDep)}</td><td class="num">${fmt(l.tDepC)}</td><td class="num">${fmt(l.tWd)}</td><td class="num">${fmt(l.tWdC)}</td><td class="num" data-pc="${l.id}">${fmt(count(l.id))}</td></tr>`).join('');
+  $('resBtn').style.display=can?'':'none'; // 沒有 3.4 › Edit 時不顯示結果畫面入口
   $('pgTxt').textContent=`1 - ${levels.length} of ${levels.length}`;
 }
 function lvName(id){const l=levels.find(x=>x.id===id);return l?l.name:'-'}
-function judge(names){
+function judge(names,lv){lv=lv??cur.id;
   const seen=new Set();
   return names.map(n=>{const u=n.trim(),k=u.toLowerCase();let fail='';
     if(twins.has(k)) return {u,cur:'-',fail:'MULTIPLE_MATCHES'};
     if(!players.has(k)) fail='DOES_NOT_EXIST';
     else if(seen.has(k)) fail='DUPLICATED';
-    else if(players.get(k)===cur.id) fail='ALREADY_IN_LEVEL';
+    else if(players.get(k)===lv) fail='ALREADY_IN_LEVEL';
     if(players.has(k)) seen.add(k);
     return {u,cur:players.has(k)?lvName(players.get(k)):'-',fail};});
 }
@@ -250,21 +290,21 @@ function csvRows(text){ // RFC 4180；格式錯誤回 null
 }
 const csvCell=v=>/[",\n\r]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':String(v);
 function showPreview(rows){
-  preview=rows;
+  preview=rows;$('impErr').classList.remove('on');
   $('prevWrap').style.display=rows?'block':'none';
-  if(!rows){$('impSubmit').disabled=true;pending=null;($('cfMask').classList.remove('on'),$('impMask').inert=false);return}
+  if(!rows){updSubmit();pending=null;($('cfMask').classList.remove('on'),$('impMask').inert=false);return}
   const v=rows.filter(r=>!r.fail).length;
   $('cT').textContent=rows.length;$('cV').textContent=v;$('cF').textContent=rows.length-v;
   $('expBtn').style.display=fromBatch?'':'none';
   $('prevBody').innerHTML=rows.map(r=>`<tr><td>${esc(r.u)}</td><td>${esc(r.cur)}</td><td class="fail">${r.fail}</td></tr>`).join('');
-  $('impSubmit').disabled=v===0;
+  updSubmit();
 }
 function setTab(t){
   tab=t;gen++;document.querySelectorAll('.dtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   $('paneSingle').style.display=t==='single'?'':'none';$('paneBatch').style.display=t==='batch'?'':'none';
   $('sErr').classList.remove('on');$('bErr').classList.remove('on');$('fName').textContent='';showPreview(null);
 }
-function openImp(id){gen++;cur=levels.find(l=>l.id===id);$('impTitle').textContent='Import Players — '+cur.name;$('sUser').value='';setTab('single');$('impMask').classList.add('on')}
+function openImp(id){gen++;$('impErr').classList.remove('on');cur=levels.find(l=>l.id===id);$('impTitle').textContent='Import Players — '+cur.name;$('sUser').value='';setTab('single');$('impMask').classList.add('on')}
 function bErr(m){$('bErr').textContent=m;$('bErr').classList.add('on');showPreview(null)}
 function handleFile(name,text){
   $('fName').textContent=name;$('bErr').classList.remove('on');fromBatch=true;
@@ -289,11 +329,11 @@ document.addEventListener('click',e=>{
     const F={ok:['players.csv','Username\nqa001\nqa003\n qa005 \nqa003\nnobody\n\n'],
       allfail:['players.csv','Username\nnobody\nghost\ntwin01\n'],quote:['players.csv','Username\n"qa001\n'],
       xlsx:['players.xlsx','Username\nqa001\n'],hdr:['players.csv','Name\nqa001\n'],cols:['players.csv','Username\nqa001,LEVEL 2\n'],
-      empty:['players.csv','Username\n\n'],big:['players.csv','Username\nqa001\nqa002\nqa003\nqa004\nqa005\nvip888\n']}[k];
+      empty:['players.csv','Username\n\n'],big:['players.csv','Username\n'+Array.from({length:LIMIT+1},(_,i)=>'user'+i).join('\n')+'\n']}[k];
     handleFile(F[0],F[1]);
   }
 });
-$('permSw').onchange=()=>{renderList();if(!$('permSw').checked){gen++;pending=null;($('cfMask').classList.remove('on'),$('impMask').inert=false);$('impMask').classList.remove('on')}};
+$('permSw').onchange=()=>{renderList();if(!$('permSw').checked){gen++;pending=null;($('cfMask').classList.remove('on'),$('impMask').inert=false);$('impMask').classList.remove('on');$('resMask').classList.remove('on')}};
 $('noteSw').onchange=()=>document.body.classList.toggle('hide-notes',!$('noteSw').checked);
 $('sCheck').onclick=()=>{fromBatch=false;
   const list=$('sUser').value.split(',').map(x=>x.trim()).filter(x=>x!==''); // 半形逗號切開，略過空白段
@@ -310,11 +350,44 @@ $('fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='
 $('expBtn').onclick=()=>dl('payment_level_import_preview.csv','Username,Current Level,Fail\r\n'+preview.map(r=>[r.u,r.cur,r.fail].map(csvCell).join(',')).join('\r\n'));
 $('sUser').addEventListener('input',()=>{$('sErr').classList.remove('on');showPreview(null)});
 $('impCancel').onclick=()=>{gen++;$('impMask').classList.remove('on')};
-$('impSubmit').onclick=()=>{pending={lv:cur.id,names:preview.filter(r=>!r.fail).map(r=>r.u)};const v=pending.names.length;$('cfMsg').textContent=`Move players to ${cur.name}? Players: ${v}`;$('cfMask').classList.add('on');$('impMask').inert=true;$('cfOk').focus()}; // 確認框開著時背景不可操作
-$('cfCancel').onclick=()=>($('cfMask').classList.remove('on'),$('impMask').inert=false);
-$('cfOk').onclick=()=>{if(!$('cfMask').classList.contains('on')||!pending||pending.lv!==cur.id||!$('permSw').checked)return;const re=judge(pending.names);pending=null;let n=0; // 送出當下重新判斷
-  re.forEach(r=>{if(!r.fail){players.set(r.u.toLowerCase(),cur.id);n++}});
-  ($('cfMask').classList.remove('on'),$('impMask').inert=false);$('impMask').classList.remove('on');renderList();toast(`Import finished. Moved: ${n}. Failed: ${re.length-n}.`)};
+$('impSubmit').onclick=()=>{if(coolLeft(cur.id)>0)return; // 倒數中不呼叫匯入 API
+  pending={lv:cur.id,names:preview.filter(r=>!r.fail).map(r=>r.u)};const v=pending.names.length;$('cfMsg').textContent=`Move players to ${cur.name}? Players: ${v}`;$('cfMask').classList.add('on');$('impMask').inert=true;$('cfOk').focus()}; // 確認框開著時背景不可操作
+$('cfCancel').onclick=()=>{pending=null;$('cfMask').classList.remove('on');$('impMask').inert=false};
+$('cfOk').onclick=()=>{if(!$('cfMask').classList.contains('on')||!pending||pending.lv!==cur.id||!$('permSw').checked)return;
+  ($('cfMask').classList.remove('on'),$('impMask').inert=false);
+  if(batches.some(b=>b.lv===cur.id&&b.status==='PROCESSING')){ // 同一個目標 Level 有處理中的批次 → 409
+    pending=null;$('impErr').textContent='An import to this payment level is in progress. Try again later.';$('impErr').classList.add('on');return}
+  const b={id:++batchSeq,lv:cur.id,op:'finance01',at:new Date(),status:'PROCESSING',names:pending.names,idx:0,ok:0,fails:[],seen:new Set()};pending=null;
+  batches.unshift(b); // 202：建立批次後立即回應
+  cool[b.lv]=Date.now()+COOL_MS; // 收到 202 才開始倒數
+  $('impMask').classList.remove('on');renderList();toast(`Import started. Players: ${b.names.length}.`);tick(b)};
+function step(b){ // 背景處理一個會員：以當下資料重新判斷
+  const u=b.names[b.idx].trim(),k=u.toLowerCase();let fail='';
+  if(!levels.some(l=>l.id===b.lv)) fail='UNKNOWN_ERROR';
+  else if(twins.has(k)) fail='MULTIPLE_MATCHES';
+  else if(!players.has(k)) fail='DOES_NOT_EXIST';
+  else if(b.seen.has(k)) fail='DUPLICATED';
+  else if(players.get(k)===b.lv) fail='ALREADY_IN_LEVEL';
+  else if(errUsers.has(k)) fail='UNKNOWN_ERROR'; // DEMO：交易失敗，五件事都不生效
+  if(players.has(k)) b.seen.add(k);
+  if(fail) b.fails.push({u,fail}); else {players.set(k,b.lv);b.ok++}
+  b.idx++;if(b.idx>=b.names.length) b.status='COMPLETED';
+}
+function tick(b){setTimeout(()=>{if(b.status!=='PROCESSING')return;if(!$('pauseSw').checked){step(b);renderList()}tick(b)},700)}
+const dt=d=>{const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`};
+function renderRes(){ // 一次查詢的快照：摘要與明細來自同一時間點
+  batches.forEach(b=>b.snap={status:b.status,ok:b.ok,fails:b.fails.slice()});
+  const open=new Set([...document.querySelectorAll('#resBody tr.det')].map(r=>+r.dataset.b));
+  const vis=batches.filter(b=>levels.some(l=>l.id===b.lv)); // 只列可見的 Level 的批次
+  $('resBody').innerHTML=vis.length?vis.map(b=>`<tr><td>${esc(lvName(b.lv))}</td><td>${b.op}</td><td>${dt(b.at)}</td><td>${b.snap.status==='PROCESSING'?'Processing':'Completed'}</td><td class="num">${b.names.length}</td><td class="num">${b.snap.ok}</td><td class="num">${b.snap.fails.length}</td><td>${b.snap.fails.length?`<button class="btn s" data-det="${b.id}">View</button>`:'-'}</td></tr>`+(open.has(b.id)?detRow(b):'')).join(''):'<tr><td colspan="8" style="text-align:center;color:#888">No data</td></tr>';
+}
+function detRow(b){return `<tr class="det" data-b="${b.id}"><td colspan="8" style="background:#fafafa"><table style="width:auto"><thead><tr><th>Username</th><th>Fail</th></tr></thead><tbody>${b.snap.fails.map(f=>`<tr><td>${esc(f.u)}</td><td class="fail">${f.fail}</td></tr>`).join('')}</tbody></table></td></tr>`}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-det]');if(!d)return;const id=+d.dataset.det,row=d.closest('tr'),nx=row.nextElementSibling;
+  if(nx&&nx.classList.contains('det'))nx.remove();else row.insertAdjacentHTML('afterend',detRow(batches.find(b=>b.id===id)))});
+$('resBtn').onclick=()=>{$('resBody').innerHTML='';renderRes();$('resMask').classList.add('on')};
+$('resRefresh').onclick=renderRes;
+$('skipCool').onclick=()=>{cool[cur.id]=0;updSubmit()}; // DEMO：跳過倒數
+$('resClose').onclick=()=>$('resMask').classList.remove('on');
 renderList();
 </script>
 </body>
